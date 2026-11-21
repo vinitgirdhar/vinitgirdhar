@@ -26,7 +26,7 @@ currently:   Building LLM-powered agents and end-to-end ML systems
 highlights:  SIH 2025 Grand Finalist | 4x Hackathon Winner | 20+ GitHub Stars
 ```
 
-- I build end-to-end ML systems: demand forecasting, multilingual NLP, computer vision, OCR, and LLM-powered agents for civic, healthcare, and sales domains
+- I build end-to-end ML systems: demand forecasting, multilingual NLP, computer vision, OCCR, and LLM-powered agents for civic, healthcare, and sales domains
 - Smart India Hackathon 2025 Grand Finalist with Nirogya, plus 4 hackathon wins and 2 grand finalist finishes at national-level hackathons
 - Deep into Agentic AI: LangGraph, Model Context Protocol (MCP), and multi-agent pipelines
 - I love shipping products that create measurable real-world impact, especially for India-scale problems
