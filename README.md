@@ -19,7 +19,7 @@
 
 ```yaml
 name:        Vinit Girdhar
-location:    Mumbai, India
+location:    Mumbai,MH India
 role:        Final-year B.Tech IT @ St. Francis Institute of Technology (2027)
 focus:       Machine Learning, Agentic AI, Full-Stack Engineering
 currently:   Building LLM-powered agents and end-to-end ML systems
