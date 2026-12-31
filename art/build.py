@@ -12,11 +12,11 @@ from engine import THEMES
 
 OUT = Path(__file__).parent.parent / "assets"
 SCENES = {f.__name__: f for f in (
-    intro.hero, intro.year, intro.results, intro.skills, projects.gatisaarth, projects.hevy, projects.token_optimizer, projects.airdrop,
+    intro.year, intro.results, intro.skills, projects.gatisaarth, projects.hevy, projects.token_optimizer, projects.airdrop,
     projects.nagarflow, projects.grid, projects.crackmap, projects.nirogya, projects.mafia, projects.imposter, projects.brain_glitch)}
 SCENES |= {f"title-{key}": intro.title(text) for key, text in {
-    "achievements": "ACHIEVEMENTS", "android": "ANDROID APPS", "personal": "PERSONAL PROJECTS", "open-source": "OPEN SOURCE + DEV TOOLS",
-    "games": "GAMES", "stack": "STACK"}.items()}
+    "android": "ANDROID APPS", "personal": "PERSONAL PROJECTS", "open-source": "OPEN SOURCE + DEV TOOLS",
+    "games": "GAMES"}.items()}
 
 
 def draw(name):

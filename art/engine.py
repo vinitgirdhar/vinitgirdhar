@@ -77,9 +77,10 @@ def chain(*ms):
 
 
 class Scene:
-    def __init__(self, theme, width, height, frames=48, seconds=10, title="", still_at=0):
+    def __init__(self, theme, width, height, frames=48, seconds=10, title="", still_at=0, crop=None):
         self.page, self.ink, self.accent = THEMES[theme]
         self.w, self.h = width, height
+        self.left, self.wide = crop or (0, width)  # the part of the width that is kept in the picture
         self.t, self.n, self.seconds, self.title = cycle(frames), frames + 1, seconds, title
         self.body, self.css, self.defs = [], [], []
         self.light = np.array([0.3, 0.55, 0.95]) / np.linalg.norm([0.3, 0.55, 0.95])
@@ -140,7 +141,7 @@ class Scene:
         loops = [np.clip(np.rint(loop * UNIT), -30000, 30000).astype(int) for loop in loops]
         pts = np.concatenate(loops, 1)
         low, high = pts.min(1), pts.max(1)
-        inside = (high >= 0).all(1) & (low <= [self.w * UNIT, self.h * UNIT]).all(1)
+        inside = (high >= [self.left * UNIT, 0]).all(1) & (low <= [(self.left + self.wide) * UNIT, self.h * UNIT]).all(1)
         inside |= np.roll(inside, -1)
         if not inside.all():
             show = inside if show is None else inside & show
@@ -214,7 +215,7 @@ class Scene:
 
         css = ("path{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}.l{fill:none}.n{stroke:none}"
                ".s{display:none}@media(prefers-reduced-motion:reduce){.m{display:none}.s{display:inline}*{animation-play-state:paused!important}}")
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w * UNIT} {self.h * UNIT}" role="img">'
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{self.left * UNIT} 0 {self.wide * UNIT} {self.h * UNIT}" role="img">'
                 f"<title>{self.title}</title><style>{css}{''.join(self.css)}</style><defs>{''.join(self.defs)}</defs>"
                 f'<g class="m">{draw(False)}</g><g class="s">{draw(True)}</g></svg>')
 
@@ -257,22 +258,25 @@ class Scene:
     def shape(self, name, d):
         self.defs.append(f'<path id="{name}" d="{d}" fill-rule="evenodd" style="fill:inherit;stroke-width:inherit"/>')
 
-    def name(self, text, line="", cap=60, x=0, y=None, anchor="start"):
+    def name(self, text, line="", cap=46, y=None, middle=False):
         """The project's name and one line about it: always the same place, always flat, always readable."""
-        y = y or self.h - (62 if line else 6)
+        x, y = self.left + (self.wide / 2 if middle else 1), y or self.h - 38
+        anchor = "middle" if middle else "start"
         self.raw(f'<path class="n" d="{flat_path(text, x * UNIT, y * UNIT, cap * UNIT, anchor)}" color="{self.ink}" fill-rule="evenodd"/>')
         if line:
-            small = flat_path(line, (x + 1) * UNIT, (y + 50) * UNIT, 25 * UNIT, anchor, gap=1.7, stroke=LIGHT)
-            self.raw(f'<path class="n" d="{small}" color="{self.tone(0.78)}" fill-rule="evenodd"/>')
+            small = min(21, (self.wide - 6) / layout(line, 1, 1.7, stroke=LIGHT)[1])
+            d = flat_path(line, (x + 1) * UNIT, (y + 34) * UNIT, small * UNIT, anchor, gap=1.7, stroke=LIGHT)
+            self.raw(f'<path class="n" d="{d}" color="{self.tone(0.8)}" fill-rule="evenodd"/>')
 
-    def melt(self, floor, sides=90, top=50, soft=70):
+    def melt(self, floor, sides=50, top=40, soft=60):
         """Let the picture dissolve into the page at its edges; nothing shows below floor."""
+        l, r, h = self.left, self.left + self.wide, self.h
         # cut first: a sliver under the page-coloured edge would still glint on the last row of pixels
-        self.defs.append(f'<clipPath id="cut"><path d="M2 2H{self.w * UNIT - 2}V{min(floor, self.h) * UNIT - 2}H2z"/></clipPath>')
+        self.defs.append(f'<clipPath id="cut"><path d="M{l * UNIT + 2} 2H{r * UNIT - 2}V{min(floor, h) * UNIT - 2}H{l * UNIT + 2}z"/></clipPath>')
         self.body.insert(0, ('<g clip-path="url(#cut)">', "", None))
         self.raw("</g>")
-        for key, box, line in (("b", (0, floor - soft, self.w, self.h - floor + soft + 9), (0, floor - soft, 0, floor)), ("t", (0, 0, self.w, top), (0, top, 0, 0)),
-                               ("l", (0, 0, sides, self.h), (sides, 0, 0, 0)), ("r", (self.w - sides, 0, sides, self.h), (self.w - sides, 0, self.w, 0))):
+        for key, box, line in (("b", (l, floor - soft, self.wide, h - floor + soft + 9), (0, floor - soft, 0, floor)), ("t", (l, 0, self.wide, top), (0, top, 0, 0)),
+                               ("l", (l, 0, sides, h), (l + sides, 0, l, 0)), ("r", (r - sides, 0, sides, h), (r - sides, 0, r, 0))):
             x1, y1, x2, y2 = (v * UNIT for v in line)
             x, y, bw, bh = (v * UNIT for v in box)
             self.defs.append(f'<linearGradient id="m{key}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'

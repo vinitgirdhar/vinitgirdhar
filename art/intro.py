@@ -1,56 +1,27 @@
-"""The name, the year of contributions, the results and the skills."""
+"""The section titles, the year of contributions, the results and the skills."""
 import json
 from pathlib import Path
 
 import numpy as np
 
-from block import LIGHT, flat_path, layout
+from block import flat_path, layout
 from engine import *
-
-
-def hero(theme):
-    """The name stays put. Everything behind it corkscrews away, and now and then it blows past the camera."""
-    s = Scene(theme, 1200, 620, frames=120, seconds=16, title="Vinit Girdhar. Machine learning, agentic AI, full-stack. Mumbai.", still_at=17)
-    t, layers, cap, mid = s.t, 64, 158 * UNIT, (480, 272)
-    s.shape("name", flat_path("VINIT", 84 * UNIT, 250 * UNIT, cap) + flat_path("GIRDHAR", 84 * UNIT, 452 * UNIT, cap))
-    vanish = orbit(t, (640, 280), (510, 225), 0.06)
-    depth = np.linspace(0, 1, layers) ** 1.7 * 7
-    whirl = 95 + 150 * np.exp(-(((t - 0.60) / 0.11) ** 2))
-    twist = [whirl * (k / layers) ** 1.7 * np.sin(2 * np.pi * (t - k / layers * 0.5)) for k in range(layers)]
-    tones = []
-    for k in range(layers):
-        far = k / layers
-        glow = np.exp(-(((t * 4 + far) % 1 - 0.5) / 0.03) ** 2)  # light runs from the far end to the front
-        tones.append([mix(s.tone(min(1, 1.05 * (1 - far) ** 0.9 + 0.14)), s.accent, g) for g in glow])
-    s.echo("name", depth[1:], vanish, tones[1:], twist[1:], about=mid)
-    for i in range(6):  # the blast: outlines that leave the name and fly past the viewer
-        go = np.clip((t - 0.50 - i * 0.03) / 0.17, 0, 1)
-        grow, fade = 1 + 5.5 * go ** 2.2, np.where((go > 0) & (go < 1), (1 - go) ** 1.8 * 0.8, 0)
-        shift = s.transform("translate", np.rint(np.outer(1 - grow, np.array(mid) * UNIT)), 2)
-        size = s.transform("scale", grow[:, None], 0.004)
-        dim = s.animate("opacity", lambda k, f=fade: f"{f[k]:.2f}", fade[:, None], np.ones(s.n, bool), 0.02)
-        s.raw(f'<g opacity="{fade[s.still_at]:.2f}">{dim}<g{shift[0]}>{shift[1]}<g{size[0]}>{size[1]}'
-              f'<use href="#name" color="{s.accent if i % 3 == 0 else s.ink}" style="fill:none;stroke-width:3"/></g></g></g>')
-    s.raw(f'<use href="#name" color="{s.ink}" style="fill:{s.ink}"/>')
-    line = flat_path("MACHINE LEARNING / AGENTIC AI / FULL-STACK / MUMBAI", 86 * UNIT, 560 * UNIT, 25 * UNIT, gap=1.7, stroke=LIGHT)
-    s.raw(f'<path class="n" d="{line}" color="{s.tone(0.8)}" fill-rule="evenodd"/>')
-    return s
 
 
 def title(text):
     """A section title wound around a drum. It rests facing you, then spins right round."""
     def draw(theme):
-        s = Scene(theme, 1200, 250, frames=90, seconds=9, title=text.capitalize(), still_at=0)
-        t, rows, radius, away = s.t, 11, 148, 520
-        cap = min(74, 1130 / layout(text, 1)[1])
+        s = Scene(theme, 1200, 104, frames=90, seconds=9, title=text.capitalize(), still_at=0)
+        t, rows, radius, away = s.t, 11, 74, 420
+        cap = 44
         s.shape("t", flat_path(text, 0, cap / 2 * UNIT, cap * UNIT))
         spin = 360 * (smooth((t - 0.30) / 0.26)) + 9 * np.sin(2 * np.pi * t)
-        lean = 26 * np.sin(2 * np.pi * t)
+        lean = 14 * np.sin(2 * np.pi * t)
         for k in sorted(range(rows), key=lambda k: -abs((k + rows // 2) % rows - rows // 2)):
             a = np.radians(k * 360 / rows + spin)
             size = away / (away + radius * (1 - np.cos(a)))
             shown = np.clip(np.cos(a), 0, 1)
-            y = 125 + radius * np.sin(a) * size
+            y = 52 + radius * np.sin(a) * size
             shift = s.transform("translate", np.rint(np.c_[4 + np.abs(lean * np.sin(a)) * 2, y] * UNIT), 0.8)
             press = s.transform("scale", np.c_[size, size * np.maximum(shown, 0.001)], 0.004)
             glow = np.where(shown > 0.04, 0.05 + 0.95 * shown ** 9, 0)
@@ -64,7 +35,7 @@ def year(theme):
     """Every day of the last twelve months: the flat calendar stands up and the camera flies through it."""
     data = json.loads((Path(__file__).parent / "year.json").read_text())
     days = [(w, d, n) for w, week in enumerate(data["weeks"]) for d, (_, n) in enumerate(week)]
-    s = Scene(theme, 1200, 520, frames=84, seconds=18, title=f"{data['total']:,} contributions in the last twelve months", still_at=33)
+    s = Scene(theme, 1200, 430, frames=84, seconds=18, title=f"{data['total']:,} contributions in the last twelve months", still_at=33)
     t = s.t
     # While anything stands, the camera stays right of the last week and in front of the last row, so
     # one painting order (left to right, back to front) is correct for the whole flight.
@@ -106,11 +77,11 @@ RESULTS = (("SMART INDIA HACKATHON", "GRAND FINALIST"), ("HACKX 2.0", "TOP 5"), 
 
 def results(theme):
     """A tower of square bars that wrings itself like a cloth while each bar rolls over to show its result."""
-    s = Scene(theme, 1200, 640, frames=100, seconds=13, title="; ".join(f"{a}: {b}" for a, b in RESULTS), still_at=0)
+    s = Scene(theme, 760, 620, frames=100, seconds=13, title="; ".join(f"{a}: {b}" for a, b in RESULTS), still_at=0)
     t = s.t
     s.slack = 2.4
-    s.camera(np.c_[orbit(t, (0, 0.6), (2.4, 2.6), 0.0), np.full(s.n, 12.4)], [0, 0, 0], fov=55)
-    wide, size, pitch = 10.4, 0.92, 1.12
+    s.camera(np.c_[orbit(t, (0, 0.6), (2.4, 2.6), 0.0), np.full(s.n, 12.4)], [0, 0, 0], fov=54, centre=(380, 300))
+    wide, size, pitch = 10.4, 1.16, 1.42
     a, b = wide / 2, size / 2
     for i, (event, outcome) in sorted(enumerate(RESULTS), key=lambda r: -abs(r[0] - 2)):
         wring = np.exp(-(((t - 0.52 - i * 0.025) / 0.13) ** 2))
@@ -123,8 +94,8 @@ def results(theme):
             face = (s.accent if i == 0 else s.ink) if won else s.tone(0.15)
             text = ("#0d1117" if i == 0 else s.page) if won else s.ink
             s.sheet([(-a, -b, 0), (a, -b, 0), (a, b, 0), (-a, b, 0)], side, face, lit=True, one_sided=True)
-            s.decal(event, 0.325, side @ move(x=-a + 0.3, z=0.004), text, anchor=0)
-            s.decal(outcome, 0.325, side @ move(x=a - 0.3, z=0.004), text, anchor=1)
+            s.decal(event, 0.35, side @ move(x=-a + 0.3, z=0.004), text, anchor=0)
+            s.decal(outcome, 0.35, side @ move(x=a - 0.3, z=0.004), text, anchor=1)
         for x in (-1, 1):
             s.sheet([(x * a, -b, -b), (x * a, -b, b), (x * a, b, b), (x * a, b, -b)][::-x], bar, s.tone(0.45), one_sided=True)
     return s
@@ -141,7 +112,7 @@ def skills(theme):
     Every letter of a band rides the same orbit, so the orbit is written once as CSS keyframes and each
     letter just starts at a different point of it.
     """
-    s = Scene(theme, 1200, 640, frames=8, seconds=30, title="Stack: " + ", ".join(SKILLS), still_at=0)
+    s = Scene(theme, 760, 620, frames=8, seconds=30, title="Stack: " + ", ".join(SKILLS), still_at=0)
     radius, away, steps, pool = 292, 900, 48, list(SKILLS)
     tilt_x, tilt_z = np.radians(-14), np.radians(-15)
     rot = (np.array([[np.cos(tilt_z), -np.sin(tilt_z), 0], [np.sin(tilt_z), np.cos(tilt_z), 0], [0, 0, 1]])
@@ -150,7 +121,7 @@ def skills(theme):
     def screen(p):
         x, y, z = rot @ p
         f = away / (away + radius - z)
-        return np.array([600 + x * f * 1.16, 320 - y * f * 1.16]) * UNIT
+        return np.array([380 + x * f * 1.3, 310 - y * f * 1.3]) * UNIT
 
     def pose(lat, spin):
         """The flat matrix that lays a letter on the globe at this spot, and whether it faces us."""

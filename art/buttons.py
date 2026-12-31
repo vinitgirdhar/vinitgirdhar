@@ -7,7 +7,7 @@ LINKS = {"code": ("CODE", True), "live": ("LIVE", False), "website": ("WEBSITE",
          "instagram": ("INSTAGRAM", False), "email": ("EMAIL", False)}
 TAGS = ("Flutter", "Kalman filter", "TensorFlow Lite", "TypeScript", "PWA", "Python", "Flask", "Next.js", "Gemini", "n8n", "Machine learning",
         "Time series", "MediaPipe", "PyTorch", "YOLOv8", "FastAPI", "React", "JavaScript", "Manifest V3")
-BUTTON, TAG = 40, 26  # heights
+BUTTON, TAG = 34, 22  # heights
 
 
 def slug(text):
@@ -34,8 +34,8 @@ def draw_all(folder):
     folder.mkdir(parents=True, exist_ok=True)
     for theme, (page, ink, _) in THEMES.items():
         for name, (text, solid) in LINKS.items():
-            svg = plate(text, theme, BUTTON, 13, 18, 8, ink if solid else page, ink if solid else mix(page, ink, 0.45), page if solid else ink, True)
+            svg = plate(text, theme, BUTTON, 11, 14, 7, ink if solid else page, ink if solid else mix(page, ink, 0.45), page if solid else ink, True)
             (folder / f"{name}-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
         for text in TAGS:
-            svg = plate(text.upper(), theme, TAG, 9, 10, 5, mix(page, ink, 0.05), mix(page, ink, 0.22), mix(page, ink, 0.72), False)
+            svg = plate(text.upper(), theme, TAG, 8, 8, 4, mix(page, ink, 0.05), mix(page, ink, 0.22), mix(page, ink, 0.72), False)
             (folder / f"{slug(text)}-{theme}.svg").write_text(svg, encoding="utf-8", newline="\n")
