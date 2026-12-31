@@ -11,8 +11,8 @@ from engine import *
 def title(text):
     """A section title wound around a drum. It rests facing you, then spins right round."""
     def draw(theme):
-        s = Scene(theme, 1200, 104, frames=90, seconds=9, title=text.capitalize(), still_at=0)
-        t, rows, radius, away = s.t, 11, 74, 420
+        s = Scene(theme, 1200, 114, frames=90, seconds=9, title=text.capitalize(), still_at=0)
+        t, rows, radius, away = s.t, 11, 66, 420
         cap = 44
         s.shape("t", flat_path(text, 0, cap / 2 * UNIT, cap * UNIT))
         spin = 360 * (smooth((t - 0.30) / 0.26)) + 9 * np.sin(2 * np.pi * t)
@@ -21,8 +21,8 @@ def title(text):
             a = np.radians(k * 360 / rows + spin)
             size = away / (away + radius * (1 - np.cos(a)))
             shown = np.clip(np.cos(a), 0, 1)
-            y = 52 + radius * np.sin(a) * size
-            shift = s.transform("translate", np.rint(np.c_[4 + np.abs(lean * np.sin(a)) * 2, y] * UNIT), 0.8)
+            y = 70 + radius * np.sin(a) * size
+            shift = s.transform("translate", np.rint(np.c_[32 + np.abs(lean * np.sin(a)) * 2, y] * UNIT), 0.8)
             press = s.transform("scale", np.c_[size, size * np.maximum(shown, 0.001)], 0.004)
             glow = np.where(shown > 0.04, 0.05 + 0.95 * shown ** 9, 0)
             dim = s.animate("opacity", lambda i, g=glow: f"{g[i]:.2f}", glow[:, None], np.ones(s.n, bool), 0.02)
@@ -35,7 +35,7 @@ def year(theme):
     """Every day of the last twelve months: the flat calendar stands up and the camera flies through it."""
     data = json.loads((Path(__file__).parent / "year.json").read_text())
     days = [(w, d, n) for w, week in enumerate(data["weeks"]) for d, (_, n) in enumerate(week)]
-    s = Scene(theme, 1200, 430, frames=84, seconds=18, title=f"{data['total']:,} contributions in the last twelve months", still_at=33)
+    s = Scene(theme, 1200, 410, frames=84, seconds=18, title=f"{data['total']:,} contributions in the last twelve months", still_at=33)
     t = s.t
     # While anything stands, the camera stays right of the last week and in front of the last row, so
     # one painting order (left to right, back to front) is correct for the whole flight.

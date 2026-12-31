@@ -6,7 +6,7 @@ from shapely.ops import voronoi_diagram
 
 from engine import *
 
-W, H, FLOOR, CROP = 1200, 476, 374, (220, 760)  # drawn wide, kept to the middle
+W, H, CROP = 1200, 552, CARD
 
 
 def gon(n, r, spin=0.5):
@@ -15,9 +15,10 @@ def gon(n, r, spin=0.5):
 
 
 def gatisaarth(theme):
-    """Inside a bending tunnel. The satellites are gone; the marker keeps to the road."""
+    """Inside a bending tunnel. The satellites are gone; the marker holds on, even up the wall and over the ceiling."""
     s = Scene(theme, W, H, frames=120, seconds=12, title="GatiSaarth: navigation that keeps going when GPS drops", still_at=20, crop=CROP)
     t, rings, far = s.t, 30, 15.0
+    s.poster("dim")
     bend = np.c_[430 * np.sin(2 * np.pi * t), -40 + 110 * np.sin(4 * np.pi * t + 1)]
     screw = np.radians(150) * np.sin(2 * np.pi * t + 0.9)  # the far end rolls, the near end stays level
 
@@ -27,7 +28,7 @@ def gatisaarth(theme):
         reach = np.minimum(z / far, 1) ** 1.2
         roll = screw * np.clip((z - 2.2) / far, 0, 1) ** 0.9
         x, y = x * np.cos(roll) - y * np.sin(roll), x * np.sin(roll) + y * np.cos(roll)
-        return np.stack([600 + bend[:, 0] * reach + x * k, 205 + bend[:, 1] * reach + y * k], -1)
+        return np.stack([600 + bend[:, 0] * reach + x * k, 228 + bend[:, 1] * reach + y * k], -1)
 
     arch = [(-430, 230), (-430, -60), (-300, -215), (-110, -290), (110, -290), (300, -215), (430, -60), (430, 230)]
     order = sorted(range(rings), key=lambda i: -(i + 0.5) / rings)
@@ -43,39 +44,51 @@ def gatisaarth(theme):
             z2 = z + 0.45
             dash = np.stack([at(-7, 230, z), at(7, 230, z), at(7, 230, z2), at(-7, 230, z2)], 1)
             s.path([dash], [s.tone(min(1, v * 1.4)) for v in lit], "", alive)
-    # the marker, always on the road, leaning into the bend
-    z = np.full(s.n, 2.1)
-    lean = np.gradient(bend[:, 0]) * 0.9
-    marker = np.stack([at(lean * 1.5, 226, z + 1.0), at(66, 226, z - 0.12), at(0 * z, 226, z + 0.16), at(-66, 226, z - 0.12)], 1)
-    s.path([marker], s.accent)
-    s.melt(FLOOR)
+    s.shut()
+    # the marker drives one full turn around the tunnel, close enough to leave the frame at the top
+    ride = lambda when: 2 * np.pi * smooth(((when % 1) - 0.36) / 0.40)
+    z = 2.1 - 0.62 * np.sin(ride(t) / 2) ** 2
+
+    def wall(angle, lift, depth):
+        return at(410 * lift * np.sin(angle), np.where(np.cos(angle) > 0, 226, 285) * lift * np.cos(angle), depth)
+
+    trail = [wall(ride(t - 0.007 * k), 0.98, np.maximum(z - 0.05 - 0.05 * k, 0.9)) for k in range(11)]
+    s.path([np.stack(trail, 1)], s.accent, ' class="l" style="stroke-width:7;stroke-linecap:round;opacity:.45"', closed=False)
+    nose, notch = wall(ride(t), 0.90, z + 0.95), wall(ride(t), 0.86, z + 0.12)
+    for side, tint in ((-1, 1.0), (1, 0.72)):
+        s.path([np.stack([nose, wall(ride(t) + 0.25 * side, 1.0, z - 0.12), notch], 1)], mix(NIGHT, s.accent, tint))
     s.name("GATISAARTH", "KEEPS NAVIGATING WHEN GPS DROPS")
     return s
 
 
 def hevy(theme):
-    """Two slow reps, then the whole barbell is thrown, spins end over end and lands back in the rack."""
-    s = Scene(theme, W, H, frames=120, seconds=11, title="HEVY: the free gym tracker", still_at=6, crop=CROP)
+    """Two slow reps, then the barbell is thrown deep into the picture and comes back through the frame."""
+    s = Scene(theme, W, H, frames=130, seconds=11, title="HEVY: the free gym tracker", still_at=6, crop=CROP)
     t = s.t
     s.slack = 2.6
     s.light = np.array([0.62, 0.55, 0.56])
     a = 2 * np.pi * t
-    s.camera(np.c_[13.6 * np.sin(0.8 * np.sin(a)), 1.2 + 1.9 * np.sin(a + 1), 13.6 * np.cos(0.8 * np.sin(a))], [0, 0.1, 0], fov=48, centre=(600, 203))
-    air = np.clip((t - 0.52) / 0.32, 0, 1)
-    rep = 0.42 * np.sin(4 * a) * smooth(t / 0.08) * smooth((0.52 - t) / 0.08) - 0.35 * np.exp(-(((t - 0.50) / 0.025) ** 2)) - 0.4 * np.exp(-(((t - 0.87) / 0.02) ** 2))
-    far, swing = -7.0 * np.sin(np.pi * air), 0.8 * np.sin(a)  # thrown straight away from the camera, so it stays in the middle
-    whole = move(x=far * np.sin(swing), y=0.15 + rep + 0.35 * np.sin(np.pi * air), z=far * np.cos(swing)) @ turn("y", 360 * smooth(air)) @ turn("z", 360 * smooth(air))
+    slam = np.where(t > 0.70, np.exp(-(t - 0.70) / 0.035), 0) * np.sin((t - 0.70) * 190)
+    s.poster("accent", kick=np.c_[9 * slam, -16 * slam])
+    s.shut()
+    s.page, s.ink = NIGHT, "#ffffff"  # steel looks the same in both themes
+    swing = 0.75 * np.sin(a) * keys(t, (0, 1), (0.48, 1), (0.64, 0.2), (0.84, 0.2), (1, 1))
+    s.camera(np.c_[13.6 * np.sin(swing), 1.2 + 1.6 * np.sin(a + 1), 13.6 * np.cos(swing)], [0, 0.1, 0], fov=62, centre=(600, 228))
+    near = keys(t, (0, 0), (0.45, 0), (0.58, -9), (0.63, -9), (0.70, 4.6), (0.84, 4.0), (0.94, 0), (1, 0))
+    spin = 360 * smooth((t - 0.46) / 0.24)
+    rep = 0.45 * np.sin(4 * a) * smooth(t / 0.08) * smooth((0.47 - t) / 0.08) + 0.35 * slam
+    whole = move(x=near * np.sin(swing), y=0.1 + rep, z=near * np.cos(swing)) @ turn("y", 2 * spin) @ turn("z", spin)
     side_on = lambda x: whole @ move(x=x) @ turn("y", 90) @ turn("z", 180 * t)
     plates = [(1.60, 0.30, 1.66), (2.03, 0.30, 1.66), (2.45, 0.22, 1.2), (2.86, 0.26, 0.34)]
 
     def disc(x, depth, radius, gold, show):
         n = 24 if radius > 1 else 12
-        tone = s.accent if gold else s.tone(0.94)
+        tone = s.tone(1 if gold else 0.8)
         s.prism([Polygon(gon(n, radius))], depth, side_on(x + depth / 2), tone, tone if gold else s.tone(0.62), back=tone, show=show)
         if not gold:  # a recess and a hub on both faces
             for face, flip in ((0.004, 0), (-depth - 0.004, 180)):
                 at = side_on(x + depth / 2) @ move(z=face) @ turn("y", flip)
-                for size, k in ((0.78, 0.74), (0.30, 0.98)):
+                for size, k in ((0.78, 0.55), (0.30, 0.98)):
                     s.sheet(np.c_[gon(n, radius * size), np.zeros(n)], at, s.tone(k), lit=True, one_sided=True, show=show)
 
     # everything sits on one axle: paint from the far end to the near end, whichever that is right now
@@ -87,7 +100,6 @@ def hevy(theme):
         s.prism([Polygon(gon(8, 0.085))], 2.8, side_on(1.4), s.tone(0.8), s.tone(0.8), show=show)
         for x, depth, radius in plates:
             disc(way * x, depth, radius, radius < 1, show)
-    s.melt(FLOOR)
     s.name("HEVY", "GYM TRACKER. NO ADS. WORKS OFFLINE.")
     return s
 
@@ -95,10 +107,12 @@ def hevy(theme):
 def token_optimizer(theme):
     """A file with a very long tail of tokens. The tail snaps shut."""
     s = Scene(theme, W, H, frames=100, seconds=8, title="Token Optimizer: up to 70% fewer tokens", still_at=8, crop=CROP)
-    t, layers = s.t, 54
-    x, y, w, h, fold = 680, 30, 226, 276, 54
+    t, layers = s.t, 60
+    s.poster("dim")
+    s.shut()
+    x, y, w, h, fold = 640, 26, 246, 312, 58
     s.shape("page", polygon([(x, y), (x + w - fold, y), (x + w, y + fold), (x + w, y + h), (x, y + h)]))
-    vanish = orbit(t, (330, 175), (170, 140), 0.1)
+    vanish = orbit(t, (215, 200), (60, 150), 0.1)
     squeeze = keys(t, (0, 1), (0.34, 1), (0.40, 1.06), (0.80, 1.06), (0.90, 1), (1, 1))
     shut = np.where(t < 0.62, back_out((t - 0.38) / 0.16, 1.4) * 0.7, 0.7 * (1 - smooth((t - 0.74) / 0.16)))
     tail = squeeze * (1 - shut)
@@ -118,7 +132,6 @@ def token_optimizer(theme):
         vis = ";".join("visible" if on[k] else "hidden" for k in marks)
         s.raw(f'<path d="{d}" color="{colour}" fill-rule="evenodd" visibility="{"visible" if on[s.still_at] else "hidden"}"><animate attributeName="visibility" '
               f'dur="{s.seconds}s" repeatCount="indefinite" calcMode="discrete" keyTimes="{s.times(marks)}" values="{vis}"/></path>')
-    s.melt(FLOOR)
     s.name("TOKEN OPTIMIZER", "UP TO 70% FEWER TOKENS, IN YOUR BROWSER")
     return s
 
@@ -129,7 +142,8 @@ def airdrop(theme):
     t = s.t
     s.slack = 2
     a = 2 * np.pi * t
-    s.camera(np.c_[1.0 + 3.2 * np.sin(a), 3.0 + 1.1 * np.cos(a), np.full(s.n, 9.9)], [0.2, 1.0, 0], fov=72, centre=(600, 196))
+    s.camera(np.c_[1.0 + 3.2 * np.sin(a), 3.0 + 1.1 * np.cos(a), np.full(s.n, 9.9)], [0.2, 1.0, 0], fov=78, centre=(600, 262))
+    s.poster("accent")
     ripple = [np.c_[r * np.cos(b), 0 * b, r * np.sin(b)] for r in (1.0,) for b in [2 * np.pi * np.arange(40) / 40]][0]
     phone_at = np.array([-2.5, 0, 0.6])
     for i in range(7):
@@ -138,11 +152,14 @@ def airdrop(theme):
         alive = ~np.roll(np.r_[False, np.diff(grow) < 0], -1)
         s.path([s.project(ring)], [s.tone(0.85 * (1 - g) ** 1.1 + 0.03) for g in grow], ' class="l" style="stroke-width:2.4"', alive)
 
+    s.shut()
+    lit_screen = mix(NIGHT, "#ffffff", 0.14) if theme == "dark" else "#ffffff"
+
     def slab(cx, cz, yaw, w, h, d, r, inset):
         m = move(cx, h / 2 + 0.05, cz) @ turn("y", yaw)
         plate = rect(-w / 2 + r, -h / 2 + r, w / 2 - r, h / 2 - r).buffer(r, quad_segs=3)
-        s.prism([plate], d, m, s.tone(0.95), s.tone(0.6))
-        s.prism([plate.buffer(-inset, quad_segs=3)], 0, m @ move(z=0.004), s.tone(0.10), s.tone(0.1), lit=False)
+        s.prism([plate], d, m, NIGHT, mix(s.accent, NIGHT, 0.7), lit=False)
+        s.prism([plate.buffer(-inset, quad_segs=3)], 0, m @ move(z=0.004), lit_screen, lit_screen, lit=False)
 
     slab(2.1, -0.5, -20, 3.9, 2.4, 0.16, 0.14, 0.11)
     slab(-2.5, 0.6, 24, 1.28, 2.6, 0.17, 0.2, 0.08)
@@ -151,11 +168,10 @@ def airdrop(theme):
         lap = (t * 2 + i / 5) % 1
         go = smooth(lap / 0.94)
         hop = np.sin(np.pi * go)
-        spot = move(-2.3 + 4.3 * go, 1.4 + (1.0 + 0.45 * (i % 3)) * hop, 1.0 - 1.1 * go + 1.7 * hop * np.sin(i * 2.4))
+        spot = move(-2.3 + 4.3 * go, 1.4 + (1.75 + 0.3 * (i % 3)) * hop, 1.0 - 1.1 * go + 1.7 * hop * np.sin(i * 2.4))
         card = spot @ turn("y", 24 - 44 * go + 360 * go * (i % 2)) @ turn("x", 360 * go) @ turn("z", 200 * go * (i % 3 - 1)) @ scale(np.clip(hop * 4, 0.02, 1))
-        paint = s.accent if i == 0 else s.ink
-        s.prism([rect(-0.36, -0.46, 0.36, 0.46)], 0.05, card, paint, mix(s.page, paint, 0.55), back=mix(s.page, paint, 0.85), show=(go > 0.004) & (go < 0.996), lit=False)
-    s.melt(FLOOR)
+        paint = s.theme[1]  # they have to show on the window and on the page around it
+        s.prism([rect(-0.36, -0.46, 0.36, 0.46)], 0.05, card, paint, mix(s.accent, NIGHT, 0.5), back=mix(paint, "#8b949e", 0.35), show=(go > 0.004) & (go < 0.996), lit=False)
     s.name("AIRDROP FOR WINDOWS", "IPHONE TO PC OVER YOUR OWN WI-FI")
     return s
 
@@ -165,10 +181,11 @@ def nagarflow(theme):
     s = Scene(theme, W, H, frames=72, seconds=12, title="NagarFlow: civic demand, 48 hours early", still_at=20, crop=CROP)
     t = s.t
     s.slack = 2.2
+    s.poster("ink", open_top=True)
     a = 2 * np.pi * t
-    s.camera(np.c_[11.5 + 6.5 * np.sin(a), 5.4 + 3.4 * np.cos(a), 13.0 + 2.5 * np.cos(a)], [0.4, 0.9, 0.6], fov=46)
+    s.camera(np.c_[11.5 + 6.5 * np.sin(a), 6.4 + 3.0 * np.cos(a), 13.0 + 2.5 * np.cos(a)], [0.4, 0.9, 0.6], fov=50, centre=(600, 262))
     cols, rows, step, half = 13, 5, 1.45, 0.42
-    peak = {(9, 1): 0.18, (3, 3): 0.52, (7, 2): 0.82}
+    peak = {(9, 1): (0.18, 6.0), (3, 3): (0.52, 4.3), (7, 2): (0.82, 3.6)}  # when, how high
     for c in range(cols):
         for r in range(rows):
             x, z = (c - cols // 2) * step, (r - rows // 2) * step
@@ -177,8 +194,9 @@ def nagarflow(theme):
             h = 0.15 + 2.7 * wave ** 2.2 * swell
             tone = np.array([s.tone(0.35 + 0.6 * v) for v in np.clip(h / 2.6, 0, 1)])
             if (c, r) in peak:
-                near = np.exp(-((((t - peak[(c, r)] + 0.5) % 1) - 0.5) / 0.09) ** 2)
-                h = h * (1 - near) + 4.1 * near
+                when, high = peak[(c, r)]
+                near = np.exp(-((((t - when + 0.5) % 1) - 0.5) / 0.09) ** 2)
+                h = h * (1 - near) + high * near
                 tone = [mix(q, s.accent, min(1, 1.6 * n)) for q, n in zip(tone, near)]
             foot = np.array([[x - half, 0, z + half], [x + half, 0, z + half], [x + half, 0, z - half], [x - half, 0, z - half]])
             lid = np.broadcast_to(foot, (s.n, 4, 3)).copy()
@@ -186,9 +204,9 @@ def nagarflow(theme):
             f, g = s.project(foot), s.project(lid)
             edge = f' style="stroke:{s.page};stroke-width:1.5"'
             for i, j, k in ((0, 1, 0.42), (1, 2, 0.66)):
-                s.path([np.stack([f[:, i], f[:, j], g[:, j], g[:, i]], 1)], [mix(s.page, q, k) for q in tone], edge)
+                s.path([np.stack([f[:, i], f[:, j], g[:, j], g[:, i]], 1)], [mix(s.page, q, k) for q in tone] if (c, r) not in peak else [mix(mix(s.page, q, k), mix(NIGHT, s.accent, k + 0.2), min(1, 1.6 * v)) for q, v in zip(tone, near)], edge)
             s.path([g], list(tone), edge)
-    s.melt(FLOOR)
+    s.shut()
     s.name("NAGARFLOW", "CIVIC DEMAND IN MUMBAI, 48 HOURS EARLY")
     return s
 
@@ -198,12 +216,13 @@ def grid(theme):
     s = Scene(theme, W, H, frames=80, seconds=14, title="GRID: taxi demand forecasting for New York City", still_at=12, crop=CROP)
     t, levels, deep = s.t, 22, 0.85
     rng = np.random.default_rng(4)
-    px, py, bw, bh = 236, 196, 150, 112
-    towers = [(c * px + 43, r * py - 38, int(rng.integers(5, levels))) for c in range(-3, 9) for r in range(-2, 6)]
-    vanish = orbit(t, (600, 215), (330, 150), 0.05)
+    px, py, bw, bh = 236, 196, 136, 108
+    towers = [(c * px + 50, r * py - 38, int(rng.integers(5, levels))) for c in range(-3, 9) for r in range(-2, 6)]
+    s.poster("dim")
+    vanish = orbit(t, (600, 230), (220, 130), 0.05)
     ground = 1 / (1 + deep)
     # streets run halfway between the blocks; the cab is on the ground, so it is painted before the towers
-    sx, sy = (lambda c: c * px + 43 - (px - bw) / 2), (lambda r: r * py - 38 - (py - bh) / 2)
+    sx, sy = (lambda c: c * px + 50 - (px - bw) / 2), (lambda r: r * py - 38 - (py - bh) / 2)
     route = np.array([(sx(-1), sy(2)), (sx(2), sy(2)), (sx(2), sy(1)), (sx(3), sy(1)), (sx(3), sy(2)), (sx(7), sy(2))], float)
     along = np.r_[0, np.cumsum(np.hypot(*np.diff(route, axis=0).T))]
 
@@ -211,12 +230,12 @@ def grid(theme):
         d = np.clip(t * (along[-1] + 700) - back, 0, along[-1])
         return vanish * (1 - ground) + np.c_[np.interp(d, along, route[:, 0]), np.interp(d, along, route[:, 1])] * ground
 
-    bank = s.transform("rotate", np.c_[16 * np.sin(2 * np.pi * t + 0.6), np.full((s.n, 2), (600 * UNIT, 205 * UNIT))], 0.05)
-    zoom = 1.28 + 0.22 * np.sin(2 * np.pi * t - 1.2)
-    slide = s.transform("translate", np.outer(1 - zoom, (600 * UNIT, 205 * UNIT)), 1)
+    bank = s.transform("rotate", np.c_[13 * np.sin(2 * np.pi * t + 0.6), np.full((s.n, 2), (600 * UNIT, 230 * UNIT))], 0.05)
+    zoom = 1.04 + 0.10 * np.sin(2 * np.pi * t - 1.2)
+    slide = s.transform("translate", np.outer(1 - zoom, (600 * UNIT, 230 * UNIT)), 1)
     size = s.transform("scale", zoom[:, None], 0.002)
     s.raw(f"<g{bank[0]}>{bank[1]}<g{slide[0]}>{slide[1]}<g{size[0]}>{size[1]}")
-    s.path([np.stack([spot(b) for b in np.linspace(0, 700, 24)], 1)], s.accent, ' class="l" style="stroke-width:30"', closed=False)
+    s.path([np.stack([spot(b) for b in np.linspace(0, 700, 24)], 1)], s.accent, ' class="l" style="stroke-width:20"', closed=False)
     for k in range(levels):
         for name, those in ((f"f{k}", [f for f in towers if f[2] > k]), (f"r{k}", [f for f in towers if f[2] == k])):
             s.shape(name, "".join(polygon([(x, y), (x + bw, y), (x + bw, y + bh), (x, y + bh)]) for x, y, _ in those) or "M0 0")
@@ -225,7 +244,20 @@ def grid(theme):
         s.echo(f"f{k}", depth, vanish, [s.tone(0.16 + 0.4 * level)], width=1.2)
         s.echo(f"r{k}", depth, vanish, [s.tone(0.22 + 0.74 * level ** 1.4)], fill="currentColor")
     s.raw("</g></g></g>")
-    s.melt(FLOOR)
+    s.shut()
+    # tonight's hot spots: two towers that grow out of the city and out of the frame
+    s.raw(f"<g{bank[0]}>{bank[1]}<g{slide[0]}>{slide[1]}<g{size[0]}>{size[1]}")
+    floors = 16
+    for i, (col, line, when) in enumerate(((1, 1, 0.22), (3, 1, 0.70))):
+        x, y = col * px + 50, line * py - 38
+        s.shape(f"hot{i}", polygon([(x, y), (x + bw, y), (x + bw, y + bh), (x, y + bh)]))
+        up = np.exp(-((((t - when + 0.5) % 1) - 0.5) / 0.14) ** 4)
+        top = deep * 0.45 * (1 - up) - 0.12 * up
+        rises = [ground_floor + (top - ground_floor) * (k / floors) for ground_floor in (deep,) for k in range(floors + 1)]
+        roof = [mix(s.tone(0.6), s.accent, v) for v in up]
+        s.echo(f"hot{i}", rises[:-1][::-1], vanish, [[mix(s.tone(0.3), s.accent, 0.9 * v * k / floors) for v in up] for k in range(floors)][::-1], width=1.4)
+        s.echo(f"hot{i}", rises[-1:], vanish, [roof], fill="currentColor")
+    s.raw("</g></g></g>")
     s.name("GRID", "NYC TAXI DEMAND, UP TO 24 HOURS AHEAD")
     return s
 
@@ -235,7 +267,9 @@ def crackmap(theme):
     s = Scene(theme, W, H, frames=100, seconds=9, title="CrackMap: road damage detection", still_at=42, crop=CROP)
     t, a = s.t, 2 * np.pi * s.t
     s.slack = 2.4
-    s.camera(np.c_[6.5 * np.sin(a), 7.4 + 1.8 * np.cos(a), 12.4 + 0.8 * np.cos(a)], [0, 0.5, 0.1], fov=66, centre=(600, 190))
+    s.poster("dim")
+    s.shut()
+    s.camera(np.c_[7.4 * np.sin(a), 10.6 + 2.0 * np.cos(a), 16.2 + 0.8 * np.cos(a)], [0, 0.5, 0.1], fov=64, centre=(600, 256))
     slab, rng = rect(-6.4, -2.3, 6.4, 2.3), np.random.default_rng(3)
     seeds = [(x + rng.uniform(-0.55, 0.55), y + rng.uniform(-0.4, 0.4)) for x in np.linspace(-5.4, 5.4, 6) for y in (-1.25, 1.25)] + [(0.2, 0.0)]
     cells = [c.intersection(slab).simplify(0.02) for c in voronoi_diagram(MultiPoint(seeds), envelope=slab.buffer(4)).geoms]
@@ -245,9 +279,9 @@ def crackmap(theme):
         wait = np.hypot(cx, cy) * 0.016
         out = back_out((t - 0.14 - wait) / 0.20, 1.2) * (1 - smooth((t - 0.66 - wait) / 0.18))
         hot = cell is target
-        lift = (1.9 if hot else rng.uniform(0.3, 1.3)) * out
+        lift = (2.9 if hot else rng.uniform(0.2, 3.0)) * out
         spin = [rng.uniform(-38, 38) for _ in range(3)] if not hot else (0, 0, 0)
-        at = (move(cx * (1 + 0.30 * out), lift + 0.4 * hot, -cy * (1 + 0.42 * out)) @ turn("y", spin[1] * out) @ turn("x", spin[0] * out + (360 * smooth((t - 0.22) / 0.4) if hot else 0))
+        at = (move(cx * (1 + 0.08 * out), lift + 0.4 * hot, -cy * (1 + 0.9 * out)) @ turn("y", spin[1] * out) @ turn("x", spin[0] * out + (360 * smooth((t - 0.22) / 0.4) if hot else 0))
               @ turn("z", spin[2] * out) @ turn("x", -90))
         piece = Polygon([(x - cx, y - cy) for x, y in cell.exterior.coords])
         s.prism([piece], 0.55, at, s.accent if hot else s.tone(0.9), s.accent if hot else s.tone(0.55), back=s.accent if hot else s.tone(0.4))
@@ -255,7 +289,6 @@ def crackmap(theme):
             dash = rect(x, -0.09, x + 1.0, 0.09).intersection(cell.buffer(-0.04))
             if not hot and dash.area > 0.03 and dash.geom_type == "Polygon":
                 s.sheet([(px - cx, py - cy, 0.012) for px, py in list(dash.exterior.coords)[:-1]], at, s.page, one_sided=True)
-    s.melt(FLOOR)
     s.name("CRACKMAP", "FINDS POTHOLES IN DASHCAM VIDEO")
     return s
 
@@ -265,24 +298,26 @@ def nirogya(theme):
     s = Scene(theme, W, H, frames=60, seconds=6, title="Nirogya: water-borne disease surveillance", still_at=20, crop=CROP)
     t = s.t
     s.slack = 1.8
+    s.poster("ink", open_top=True)
     sway = 2 * np.pi * t
-    s.camera(np.c_[1.6 * np.sin(sway), 5.0 + 0.9 * np.cos(sway), np.full(s.n, 11.5)], [0, 0.35, 0.8], fov=54)
+    s.camera(np.c_[1.6 * np.sin(sway), 5.0 + 0.9 * np.cos(sway), np.full(s.n, 11.5)], [0, 0.35, 0.8], fov=54, centre=(600, 286))
     for z in np.linspace(-7.5, 5.6, 30):
         xs = np.linspace(-0.6, 0.6, 66) * (11.5 - z)
         r = np.hypot(xs, z * 1.15 - 0.4)
         front = (t * 13)[:, None]
-        ring = sum(np.exp(-((r - front + 13 * lap) / 3.2) ** 2) for lap in (-1, 0, 1)) * np.exp(-r / 7)
-        y = 2.0 * ring * np.cos(2.1 * (r - front))
+        ring = sum(np.exp(-((r - front + 13 * lap) / 3.2) ** 2) for lap in (-1, 0, 1)) * np.exp(-r / 5.5)
+        y = 3.3 * ring * np.cos(2.1 * (r - front))
         pts = np.stack([np.broadcast_to(xs, y.shape), y, np.full(y.shape, z)], -1)
         skirt = np.broadcast_to([[xs[-1], -3.0, z], [xs[0], -3.0, z]], (s.n, 2, 3))  # hides the lines behind
         near = (z + 7.5) / 13.1
         s.path([s.flat(s.view(np.concatenate([pts, skirt], 1)))], s.tone(0.22 + 0.78 * near ** 1.3), f' style="fill:{s.page};stroke-width:{2 + 2 * near:.1f}"')
-    fall = np.clip((t - 0.62) / 0.36, 0, 1)
-    drop = np.array([0, 0, 0.35]) + np.c_[0 * t, 5.2 * (1 - fall ** 2), 0 * t]
-    c = s.project(drop[:, None])
-    size = 13 * np.clip(fall * 6, 0, 1)
-    s.path([c + gon(16, 1)[None] * size[:, None, None]], s.accent, "", (t > 0.60) & (t < 0.985))
-    s.melt(FLOOR)
+    s.shut()
+    dot = lambda spot, size, show: s.path([s.project(spot[:, None]) + gon(16, 1)[None] * size[:, None, None]], s.accent, "", show)
+    fall = np.clip((t - 0.60) / 0.38, 0, 1)
+    dot(np.c_[0 * t, 6.0 * (1 - fall ** 2), 0 * t + 0.35], 15 * np.clip(fall * 6, 0, 1), (t > 0.58) & (t < 0.985))
+    for i, (side, speed, size) in enumerate(((-1.5, 18.5, 9), (1.1, 20.5, 12), (-0.4, 22.5, 8), (2.4, 17.0, 7), (-2.7, 16.0, 6))):
+        air = t * 6 / 2.2  # the splash is over after two seconds
+        dot(np.c_[side * air * 1.6, speed * air - 15.5 * air ** 2, 0.35 + 0.5 * np.sin(i) + 0 * t], size * np.clip(6 * (1 - air), 0, 1), (air > 0.02) & (air < 0.9))
     s.name("NIROGYA", "EARLY WARNING FOR WATER-BORNE DISEASE")
     return s
 

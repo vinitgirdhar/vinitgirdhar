@@ -16,6 +16,9 @@ from block import LIGHT, flat_path, layout
 THEMES = {"dark": ("#0d1117", "#ffffff", "#f7c325"), "light": ("#ffffff", "#0d1117", "#f2b100")}
 UNIT = 2  # drawing units per layout pixel, so that whole numbers are precise enough
 NEAR = 0.15
+CARD = (220, 760)  # a project card is drawn 1200 wide and kept to this part of it: x, width
+PANEL = (260, 60, 680, 340)  # the window of a project card: x, y, width, height
+NIGHT = "#0d1117"
 
 
 def _rgb(c):
@@ -78,7 +81,7 @@ def chain(*ms):
 
 class Scene:
     def __init__(self, theme, width, height, frames=48, seconds=10, title="", still_at=0, crop=None):
-        self.page, self.ink, self.accent = THEMES[theme]
+        self.page, self.ink, self.accent = self.theme = THEMES[theme]
         self.w, self.h = width, height
         self.left, self.wide = crop or (0, width)  # the part of the width that is kept in the picture
         self.t, self.n, self.seconds, self.title = cycle(frames), frames + 1, seconds, title
@@ -258,15 +261,32 @@ class Scene:
     def shape(self, name, d):
         self.defs.append(f'<path id="{name}" d="{d}" fill-rule="evenodd" style="fill:inherit;stroke-width:inherit"/>')
 
-    def name(self, text, line="", cap=46, y=None, middle=False):
+    def poster(self, kind, open_top=False, kick=None):
+        """A flat coloured window. What follows is cut to it until shut(); after that, things may hang out of the frame.
+
+        kind: dim, ink or accent. It also becomes the palette. kick: (n, 2) offsets that shake the window.
+        """
+        page, ink, accent = self.theme
+        self.page, self.ink = {"dim": (mix(page, ink, 0.08), ink), "ink": (ink, page), "accent": (accent, NIGHT)}[kind]
+        x, y, w, h = PANEL
+        frame = lambda top: polygon([(x, top), (x + w, top), (x + w, y + h), (x, y + h)])
+        shake = self.transform("translate", kick * UNIT, 0.5) if kick is not None else ("", "")
+        self.defs.append(f'<clipPath id="cut"><path d="{frame(0 if open_top else y)}"/></clipPath>')
+        self.raw(f'<g{shake[0]}>{shake[1]}<path class="n" d="{frame(y)}" color="{self.page}"/></g><g clip-path="url(#cut)">')
+
+    def shut(self):
+        self.raw("</g>")
+
+    def name(self, text, line="", cap=40, y=None, middle=False):
         """The project's name and one line about it: always the same place, always flat, always readable."""
-        x, y = self.left + (self.wide / 2 if middle else 1), y or self.h - 38
+        self.page, self.ink, _ = self.theme
+        x, y = self.left + self.wide / 2 if middle else PANEL[0], y or self.h - 78
         anchor = "middle" if middle else "start"
         self.raw(f'<path class="n" d="{flat_path(text, x * UNIT, y * UNIT, cap * UNIT, anchor)}" color="{self.ink}" fill-rule="evenodd"/>')
         if line:
-            small = min(21, (self.wide - 6) / layout(line, 1, 1.7, stroke=LIGHT)[1])
-            d = flat_path(line, (x + 1) * UNIT, (y + 34) * UNIT, small * UNIT, anchor, gap=1.7, stroke=LIGHT)
-            self.raw(f'<path class="n" d="{d}" color="{self.tone(0.8)}" fill-rule="evenodd"/>')
+            small = min(20, PANEL[2] / layout(line, 1, 1.7, stroke=LIGHT)[1])
+            d = flat_path(line, (x + 1) * UNIT, (y + 46) * UNIT, small * UNIT, anchor, gap=1.7, stroke=LIGHT)
+            self.raw(f'<path class="n" d="{d}" color="{self.tone(0.72)}" fill-rule="evenodd"/>')
 
     def melt(self, floor, sides=50, top=40, soft=60):
         """Let the picture dissolve into the page at its edges; nothing shows below floor."""
