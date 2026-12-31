@@ -1,163 +1,118 @@
-<!-- ============================================================ -->
-<!--                        HEADER BANNER                         -->
-<!-- ============================================================ -->
-<div align="center">
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=600&size=28&pause=1000&color=36BCF7&center=true&vCenter=true&width=720&height=80&lines=Hi+there%2C+I'm+Vinit+Girdhar+%F0%9F%91%8B;Aspiring+Software+Engineer;Agentic+AI+%26+GenAI+Enthusiast;Full-Stack+Developer;Machine+Learning+Explorer" alt="Vinit Girdhar typing banner" />
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg"><img src="assets/hero-dark.svg" width="100%" alt="Vinit Girdhar. Machine learning, agentic AI and full-stack engineering. Mumbai."></picture>
+
 <p>
-  <a href="https://vinitg.vercel.app"><img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio" /></a>
-  <a href="https://www.linkedin.com/in/vinit-girdhar"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://instagram.com/vinit_.091"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
-<img src="https://komarev.com/ghpvc/?username=vinitgirdhar&style=for-the-badge&color=36BCF7&label=PROFILE%20VIEWS" alt="Profile views" />
+<a href="https://vinitg.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/portfolio-light.svg"><img src="assets/ui/portfolio-dark.svg" height="40" alt="Portfolio"></picture></a>
+<a href="https://www.linkedin.com/in/vinit-girdhar"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/linkedin-light.svg"><img src="assets/ui/linkedin-dark.svg" height="40" alt="LinkedIn"></picture></a>
+<a href="https://instagram.com/vinit_.091"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/instagram-light.svg"><img src="assets/ui/instagram-dark.svg" height="40" alt="Instagram"></picture></a>
+<a href="mailto:girdharvinit786@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/email-light.svg"><img src="assets/ui/email-dark.svg" height="40" alt="Email"></picture></a>
 </p>
-</div>
 
-<!-- ============================================================ -->
-<!--                          ABOUT ME                            -->
-<!-- ============================================================ -->
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/year-light.svg"><img src="assets/year-dark.svg" width="100%" alt="2,823 contributions in the last twelve months: the contribution calendar stands up into a city"></picture>
 
-## About Me
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-achievements-light.svg"><img src="assets/title-achievements-dark.svg" width="100%" alt="Achievements"></picture></h3>
 
-```yaml
-name:        Vinit Nitin Girdhar
-location:    Mumbai,India
-role:        Final-year B.Tech IT @ St. Francis Institute of Technology (2027)
-focus:       Machine Learning, Agentic AI, Full-Stack Engineering
-currently:   Building LLM-powered agents and end-to-end ML systems
-highlights:  SIH 2025 Grand Finalist | 4x Hackathon Winner | 20+ GitHub Stars
-```
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/results-light.svg"><img src="assets/results-dark.svg" width="100%" alt="Smart India Hackathon 2025: Grand Finalist. HackX 2.0: Top 5. Colloquium 26: 2nd prize. ITSAHACK 2.0: 3rd place. IJERT research paper: accepted."></picture>
 
-- I build end-to-end ML systems: demand forecasting, multilingual NLP, computer vision, OCCR, and LLM-powered agents for civic, healthcare, and sales domains
-- Smart India Hackathon 2025 Grand Finalist with Nirogya, plus 4 hackathon wins and 2 grand finalist finishes at national-level hackathons
-- Deep into Agentic AI: LangGraph, Model Context Protocol (MCP), and multi-agent pipelines
-- I love shipping products that create measurable real-world impact, especially for India-scale problems
-- Reach me at **girdharvinit786@gmail.com**
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-android-light.svg"><img src="assets/title-android-dark.svg" width="100%" alt="Android apps"></picture></h3>
 
-<!-- ============================================================ -->
-<!--                         TECH STACK                           -->
-<!-- ============================================================ -->
+<a href="https://github.com/vinitgirdhar/GATISAARTH"><picture><source media="(prefers-color-scheme: light)" srcset="assets/gatisaarth-light.svg"><img src="assets/gatisaarth-dark.svg" width="100%" alt="GatiSaarth keeps navigating when GPS drops, using the phone's own motion sensors and an offline map"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/GATISAARTH"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://gatisaarth.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/website-apk-light.svg"><img src="assets/ui/website-apk-dark.svg" height="40" alt="Website and APK"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-flutter-light.svg"><img src="assets/ui/tag-flutter-dark.svg" height="26" alt="Flutter"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-kalman-filter-light.svg"><img src="assets/ui/tag-kalman-filter-dark.svg" height="26" alt="Kalman filter"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-tensorflow-lite-light.svg"><img src="assets/ui/tag-tensorflow-lite-dark.svg" height="26" alt="TensorFlow Lite"></picture>
+</p>
 
-## Tech Stack
+<a href="https://github.com/vinitgirdhar/Hevy-"><picture><source media="(prefers-color-scheme: light)" srcset="assets/hevy-light.svg"><img src="assets/hevy-dark.svg" width="100%" alt="HEVY is a free gym tracker with no ads and no sign-up that works offline"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/Hevy-"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://hevyy.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/open-app-light.svg"><img src="assets/ui/open-app-dark.svg" height="40" alt="Open the app"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-typescript-light.svg"><img src="assets/ui/tag-typescript-dark.svg" height="26" alt="TypeScript"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-pwa-light.svg"><img src="assets/ui/tag-pwa-dark.svg" height="26" alt="PWA"></picture>
+</p>
 
-**Languages**
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-personal-light.svg"><img src="assets/title-personal-dark.svg" width="100%" alt="Personal projects"></picture></h3>
 
-<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" /> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /> <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS-663399?style=for-the-badge&logo=css&logoColor=white" alt="CSS" />
+<a href="https://github.com/vinitgirdhar/nagarflow"><picture><source media="(prefers-color-scheme: light)" srcset="assets/nagarflow-light.svg"><img src="assets/nagarflow-dark.svg" width="100%" alt="NagarFlow forecasts civic demand across Mumbai 48 hours early and sends out tankers and trucks"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/nagarflow"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://nagarflow.netlify.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/live-light.svg"><img src="assets/ui/live-dark.svg" height="40" alt="Live demo"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-python-light.svg"><img src="assets/ui/tag-python-dark.svg" height="26" alt="Python"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-flask-light.svg"><img src="assets/ui/tag-flask-dark.svg" height="26" alt="Flask"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-nextjs-light.svg"><img src="assets/ui/tag-nextjs-dark.svg" height="26" alt="Next.js"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-gemini-light.svg"><img src="assets/ui/tag-gemini-dark.svg" height="26" alt="Gemini"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-n8n-light.svg"><img src="assets/ui/tag-n8n-dark.svg" height="26" alt="n8n"></picture>
+</p>
 
-**Machine Learning and AI**
+<a href="https://github.com/vinitgirdhar/GRID_"><picture><source media="(prefers-color-scheme: light)" srcset="assets/grid-light.svg"><img src="assets/grid-dark.svg" width="100%" alt="GRID predicts New York taxi demand up to 24 hours ahead"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/GRID_"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://gridnyc-v2.netlify.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/live-light.svg"><img src="assets/ui/live-dark.svg" height="40" alt="Live demo"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-machine-learning-light.svg"><img src="assets/ui/tag-machine-learning-dark.svg" height="26" alt="Machine learning"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-time-series-light.svg"><img src="assets/ui/tag-time-series-dark.svg" height="26" alt="Time series"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-mediapipe-light.svg"><img src="assets/ui/tag-mediapipe-dark.svg" height="26" alt="MediaPipe"></picture>
+</p>
 
-<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" /> <img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Scikit-learn" /> <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" /> <img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" /> <img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" /> <img src="https://img.shields.io/badge/MCP-4A154B?style=for-the-badge&logo=anthropic&logoColor=white" alt="MCP" /> <img src="https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini" /> <img src="https://img.shields.io/badge/LLaMA_3-0467DF?style=for-the-badge&logo=meta&logoColor=white" alt="LLaMA 3" /> <img src="https://img.shields.io/badge/GPT--4o-412991?style=for-the-badge&logo=openai&logoColor=white" alt="GPT-4o" /> <img src="https://img.shields.io/badge/NLP_%7C_NER_%7C_OCR-FF6F00?style=for-the-badge" alt="NLP NER OCR" />
+<a href="https://github.com/vinitgirdhar/CrackMap"><picture><source media="(prefers-color-scheme: light)" srcset="assets/crackmap-light.svg"><img src="assets/crackmap-dark.svg" width="100%" alt="CrackMap finds potholes in dashcam video"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/CrackMap"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-pytorch-light.svg"><img src="assets/ui/tag-pytorch-dark.svg" height="26" alt="PyTorch"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-yolov8-light.svg"><img src="assets/ui/tag-yolov8-dark.svg" height="26" alt="YOLOv8"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-fastapi-light.svg"><img src="assets/ui/tag-fastapi-dark.svg" height="26" alt="FastAPI"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-nextjs-light.svg"><img src="assets/ui/tag-nextjs-dark.svg" height="26" alt="Next.js"></picture>
+</p>
 
-**Web and Backend**
+<a href="https://github.com/vinitgirdhar/NIROGYA"><picture><source media="(prefers-color-scheme: light)" srcset="assets/nirogya-light.svg"><img src="assets/nirogya-dark.svg" width="100%" alt="Nirogya gives early warning of water-borne disease in rural communities"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/NIROGYA"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://nirogya-six.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/live-light.svg"><img src="assets/ui/live-dark.svg" height="40" alt="Live demo"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-react-light.svg"><img src="assets/ui/tag-react-dark.svg" height="26" alt="React"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-typescript-light.svg"><img src="assets/ui/tag-typescript-dark.svg" height="26" alt="TypeScript"></picture>
+</p>
 
-<img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" /> <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" /> <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /> <img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" /> <img src="https://img.shields.io/badge/REST_APIs-009688?style=for-the-badge" alt="REST APIs" /> <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-open-source-light.svg"><img src="assets/title-open-source-dark.svg" width="100%" alt="Open source and developer tools"></picture></h3>
 
-**Cloud, Tools and DevOps**
+<a href="https://github.com/vinitgirdhar/Token-Optimizer"><picture><source media="(prefers-color-scheme: light)" srcset="assets/token_optimizer-light.svg"><img src="assets/token_optimizer-dark.svg" width="100%" alt="Token Optimizer cuts AI token use by up to 70%, right in the browser"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/Token-Optimizer"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-javascript-light.svg"><img src="assets/ui/tag-javascript-dark.svg" height="26" alt="JavaScript"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-manifest-v3-light.svg"><img src="assets/ui/tag-manifest-v3-dark.svg" height="26" alt="Manifest V3"></picture>
+</p>
 
-<img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" /> <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white" alt="AWS" /> <img src="https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Google Cloud" /> <img src="https://img.shields.io/badge/Firebase-DD2C25?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase" /> <img src="https://img.shields.io/badge/n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n" /> <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+<a href="https://github.com/vinitgirdhar/Airdrop"><picture><source media="(prefers-color-scheme: light)" srcset="assets/airdrop-light.svg"><img src="assets/airdrop-dark.svg" width="100%" alt="AirDrop for Windows sends files between an iPhone and a PC over your own Wi-Fi"></picture></a>
+<p>
+<a href="https://github.com/vinitgirdhar/Airdrop"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/code-light.svg"><img src="assets/ui/code-dark.svg" height="40" alt="Code"></picture></a>
+<a href="https://airdrop-for-windows.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/website-light.svg"><img src="assets/ui/website-dark.svg" height="40" alt="Website"></picture></a>
+</p>
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/ui/tag-python-light.svg"><img src="assets/ui/tag-python-dark.svg" height="26" alt="Python"></picture>
+</p>
 
-<!-- ============================================================ -->
-<!--                     FEATURED PROJECTS                        -->
-<!-- ============================================================ -->
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-games-light.svg"><img src="assets/title-games-dark.svg" width="100%" alt="Games"></picture></h3>
 
-## Featured Projects
+<p align="center">
+<a href="https://mafia-eight-flax.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/mafia-light.svg"><img src="assets/mafia-dark.svg" width="32%" alt="Play MAFIA"></picture></a>
+<a href="https://imposter-game-ebon-pi.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/imposter-light.svg"><img src="assets/imposter-dark.svg" width="32%" alt="Play Imposter"></picture></a>
+<a href="https://brain-glitch-theta.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brain_glitch-light.svg"><img src="assets/brain_glitch-dark.svg" width="32%" alt="Play Brain Glitch"></picture></a>
+</p>
 
-### NagarFlow: AI-Powered Civic Intelligence Platform
+<h3><picture><source media="(prefers-color-scheme: light)" srcset="assets/title-stack-light.svg"><img src="assets/title-stack-dark.svg" width="100%" alt="Stack"></picture></h3>
 
-Predictive civic resource platform for Mumbai that forecasts urban demand 48 hours in advance and dispatches water tankers and garbage trucks across 65+ zones, powered by 51,440+ real municipal complaint records and a 25+ endpoint Flask API.
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/skills-light.svg"><img src="assets/skills-dark.svg" width="100%" alt="Python, PyTorch, LangGraph, MCP, TypeScript, React, Next.js, Flask, Docker, Node.js, Pandas, AWS, NumPy, Gemini, n8n, Firebase, scikit-learn, Tailwind CSS, Google Cloud, SQLite, NLP, OCR, LLaMA 3 and GPT-4o"></picture>
 
-- Multilingual NLU pipeline in Hindi, English, and Marathi that ingests complaints from WhatsApp, voice calls, and web chat
-- Equity engine that amplifies under-reporting low-income wards so silent communities are served proportionally
-- Closed-loop ML feedback system that fires automatic model retraining alerts when prediction error exceeds 25%
-- Addresses the Rs 1,500+ crore Indian municipalities spend annually on reactive, complaint-driven resource allocation
-
-**Tech:** `Python` `Flask` `Next.js` `Gemini 2.5 Pro` `Sarvam AI` `n8n` `SQLite`
-
-[Repository](https://github.com/vinitgirdhar/nagarflow) | [Live Demo](https://nagarflow.netlify.app)
-
----
-
-### Nirogya: Smart Public Health Surveillance Platform
-
-**Smart India Hackathon 2025 Grand Finalist**
-
-Disease surveillance platform for rural and tribal communities that monitors waterborne diseases through real-time outbreak tracking, water quality monitoring, and community reporting.
-
-- Multilingual, mobile-first reporting built for low-connectivity communities to flag symptoms early
-- Enables health officials to detect and contain outbreaks before they spread
-- Selected as a Grand Finalist at Smart India Hackathon 2025, India's largest national innovation competition
-
-**Tech:** `Machine Learning` `Real-Time Outbreak Tracking` `Multilingual Support` `Mobile-First`
-
----
-
-### GRID: ML-Based Taxi Demand Forecasting Platform (New York City)
-
-AI-based demand forecasting platform that predicts taxi demand 1 to 24 hours in advance using historical trip patterns, weather, public holidays, and event data.
-
-- Processed and analyzed 100,000+ trip records to identify spatial and temporal demand trends across multiple city zones, integrating 5+ external data sources
-- Demand heatmaps and hourly forecasts guide drivers to high-demand locations before demand peaks
-- Reduces driver idle time by 20 to 35% and increases estimated daily driver revenue by 15 to 25%
-
-**Tech:** `Machine Learning` `Time Series Forecasting` `Geospatial Analytics` `Python`
-
-[Repository](https://github.com/vinitgirdhar/GRID_)
-
----
-
-### VoiceQual: AI Voice Lead Qualification Platform
-
-Full-stack AI sales intelligence platform where a conversational voice agent autonomously makes initial qualification calls and LLaMA 3 scores every conversation from 0 to 10 on the BANT framework (Budget, Authority, Need, Timeline).
-
-- Targets the 60 to 70% of rep time typically lost on leads that never convert
-- Auto-surfaces only high-intent prospects so sales teams talk exclusively to people ready to buy
-
-**Tech:** `ElevenLabs Conversational AI` `Groq LLaMA 3` `Full-Stack`
-
----
-
-### Ledgerly: AI-Powered Personal Finance Platform
-
-OCR and AI pipeline that automatically extracts transaction details from receipts and bills, categorizes expenses, and surfaces actionable spending insights.
-
-- Eliminates manual data entry from personal finance tracking
-- AI-driven expense categorization enabling smarter money decisions
-
-**Tech:** `OCR` `AI Expense Categorization` `Python`
-
-[Repository](https://github.com/vinitgirdhar/Ledgery)
-
----
-
-### Sahaayak: E-Commerce Marketplace Connecting Street Vendors to Wholesalers
-
-E-commerce platform that directly connects local street food vendors, such as vada pav and bhel puri sellers who lack the volume for large-scale orders, with wholesalers, giving micro-vendors access to wholesale supply chains without middlemen.
-
-- End-to-end commerce flows covering vendor discovery, cart and checkout, and order tracking
-- Wholesaler product management, profile management, and analytics for both sides of the marketplace
-
-**Tech:** `Flask` `Python` `Full-Stack E-Commerce`
-
-[Repository](https://github.com/vinitgirdhar/Sahaayak)
-
-<!-- ============================================================ -->
-<!--                        OPEN SOURCE                           -->
-<!-- ============================================================ -->
-
-## Open Source
-
-### AI Token Optimizer: Chrome Extension (20+ GitHub Stars)
-
-Offline-capable Chrome extension that intercepts uploads of 5 file types (`.pdf` `.docx` `.xlsx` `.csv` `.md`) across 4 major AI platforms (Claude.ai, ChatGPT, Gemini, Perplexity) and converts them locally in-browser into highly optimized Markdown before upload.
-
-- Massive context window savings, lower API costs, and faster AI reasoning
-- Removes platform-specific file size and file type friction
-- All processing happens locally, with zero data leaving the browser
-
-**Tech:** `JavaScript` `Browser Extension` `Local File Processing`
-
-<!-- ============================================================ -->
-<!--                          CONTACT                             -->
-<!-- ============================================================ -->
-
-## Connect With Me
-
-<a href="mailto:girdharvinit786@gmail.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a> <a href="https://vinitg.vercel.app"><img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio" /></a> <a href="https://www.linkedin.com/in/vinit-girdhar"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+<p align="center"><img src="https://komarev.com/ghpvc/?username=vinitgirdhar&style=flat-square&color=f7c325&label=visitors" alt="Profile visitors"></p>
