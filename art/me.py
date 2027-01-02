@@ -4,133 +4,93 @@ from pathlib import Path
 
 import numpy as np
 
-from block import flat_path, layout
-from engine import *
+from block import layout
+from engine import NIGHT, drift, mix, move, scale, smooth, turn
+from film import Film, block, rounded, slab, sweep, words
 
 
 def year(theme):
-    """Every day of the last twelve months: the flat calendar stands up and the camera flies through it."""
+    """Every day of the last twelve months: the flat calendar grows into a city, and the camera flies through its streets."""
     data = json.loads((Path(__file__).parent / "year.json").read_text())
-    days = [(w, d, n) for w, week in enumerate(data["weeks"]) for d, (_, n) in enumerate(week)]
-    s = Scene(theme, 1200, 410, frames=84, seconds=18, title=f"{data['total']:,} contributions in the last twelve months", still_at=33)
-    t = s.t
-    # While anything stands, the camera stays right of the last week and in front of the last row, so
-    # one painting order (left to right, back to front) is correct for the whole flight.
-    eye = keys(t, (0, [0, 66, 4.2]), (0.08, [0, 66, 4.2]), (0.30, [31, 15, 21]), (0.48, [30, 2.6, 13]), (0.66, [37, 3.4, 6.5]),
-               (0.78, [40, 12, 15]), (0.95, [0, 66, 4.2]), (1, [0, 66, 4.2]))
-    look = keys(t, (0, [0, 0, 4]), (0.08, [0, 0, 4]), (0.30, [14, 1.5, 0]), (0.48, [21, 5, 0]), (0.66, [22, 4.2, 0]),
-                (0.78, [14, 2, 0]), (0.95, [0, 0, 4]), (1, [0, 0, 4]))
-    fov = keys(t, (0, 46), (0.08, 46), (0.30, 58), (0.48, 74), (0.66, 74), (0.78, 58), (0.95, 46), (1, 46))
-    s.camera(eye, look, fov)
-    s.slack = 3
-    grow = keys(t, (0, 0), (0.10, 0), (0.30, 1), (0.78, 1), (0.92, 0), (1, 0))
-    top = max(n for *_, n in days)
-    half, low = 0.42, 2  # days with one or two contributions stay flat
-
-    def tile(w, d):
-        x, z = w - 26, d - 3
-        return [[x - half, 0, z + half], [x + half, 0, z + half], [x + half, 0, z - half], [x - half, 0, z - half]]
-
-    tone = lambda n: s.tone(0.30 + 0.70 * min(1, n / 24) if n else 0.11)
-    for flat in range(low + 1):
-        s.path([s.project(tile(w, d)) for w, d, n in days if n == flat], tone(flat), ' class="n"')
-    for w, d, n in sorted((day for day in days if day[2] > low), key=lambda day: (day[1], day[0])):
-        foot = np.broadcast_to(np.array(tile(w, d), float), (s.n, 4, 3))
-        lid = foot.copy()
-        lid[..., 1] = (grow * n ** 0.5 * 0.52 + 0.001)[:, None]
-        paint = s.accent if n == top else tone(n)
-        wall, edge = mix(s.page, paint, 0.75 if n == top else 0.5), f' style="stroke:{s.page};stroke-width:1.5"'
-        a, b = s.project(foot), s.project(lid)
-        s.path([np.stack([a[:, i], a[:, i + 1], b[:, i + 1], b[:, i]], 1) for i in (0, 1)], wall, edge)
-        s.path([b], paint, edge)
-    s.decal(f"{data['total']:,} CONTRIBUTIONS", 2.6, move(y=0.01, z=8.6) @ turn("x", -90), s.ink, two_sided=True)
-    s.melt(s.h, sides=60, top=30, soft=60)
+    days = [(w - 26, d - 3, n) for w, week in enumerate(data["weeks"]) for d, (_, n) in enumerate(week)]
+    s = Film(theme, 1692, 606, seconds=16, still_at=0.3)
+    t, night = s.t, s.night
+    top = max(days, key=lambda day: day[2])
+    s.look.update(haze=s.page, thick=1 / 75 if night else 1 / 260, bounce=0.18, cut=24, wet=night, rough=0.03, bloom=0.5 if night else 0)
+    s.light((-0.5, 0.8, 0.45), 0.95 if night else 0.66, 0.5 if night else 0.36, spread=0.05)
+    # the camera swings round a point: how far away, from which side, how high above the ground
+    spot = drift(t, (0, [0, 0, 3.1]), (0.1, [0, 0, 3.1]), (0.24, [-8, 1, 0.5]), (0.38, [4, 1.8, 0]), (0.52, [17, 3, 0]), (0.66, [20, 3.4, 0]), (0.78, [10, 1.5, 1]), (0.9, [0, 0, 3.1]))
+    away = drift(t, (0, 52), (0.1, 52), (0.24, 24), (0.38, 13), (0.52, 14), (0.66, 17), (0.78, 30), (0.9, 52))
+    side = np.radians(drift(t, (0, 0), (0.1, 0), (0.24, -44), (0.38, -50), (0.52, -24), (0.66, 42), (0.78, 30), (0.9, 0), soft=0.035))
+    lift = np.radians(drift(t, (0, 87), (0.1, 87), (0.24, 36), (0.38, 15), (0.52, 13), (0.66, 21), (0.78, 45), (0.9, 87)))
+    eye = spot + away[:, None] * np.c_[np.cos(lift) * np.sin(side), np.sin(lift), np.cos(lift) * np.cos(side)]
+    s.camera(eye, spot, drift(t, (0, 57), (0.1, 57), (0.38, 66), (0.66, 62), (0.9, 57)), middle=spot, reach=drift(t, (0, 29), (0.1, 29), (0.38, 17), (0.66, 17), (0.9, 29)),
+             roll=drift(t, (0, 0), (0.1, 0), (0.26, -5), (0.45, 4), (0.64, -4), (0.84, 0)))
+    unit, tile = block(1, 1, 1), slab(rounded(0.86, 0.86, 0.1, 3), 0.12, 0.03)
+    tower = slab(rounded(0.84, 0.84, 0.1, 3), 1, 0)
+    lay = turn("x", -90)
+    s.add(unit, move(0, -0.3, 0) @ scale(400, 0.2, 400), s.tone(0.05), gloss=-0.5 if night else 0)
+    for w, d, n in days:
+        tone = s.accent if n == top[2] else s.tone(0.28 + 0.72 * min(1, n / 24) if n else 0.13 if night else 0.18)
+        # the city grows outwards from the first week, like a wave
+        late = 0.0035 * (w + 26) / 2
+        up = smooth((t - 0.1 - late) / 0.14) * (1 - smooth((t - 0.72 - late) / 0.14))
+        high = up * (n ** 0.5 * 0.62 if n else 0)
+        s.add(tile, move(w, high, d) @ lay, tone, gloss=0.25, emit=(0.6 if night else 0.2) * (n == top[2]))
+        if n:
+            s.add(tower, move(w, high - 0.06, d) @ lay @ scale(1, 1, np.maximum(high, 1e-3)), tone if n == top[2] else mix(s.page, tone, 0.8), gloss=0.15, emit=(0.35 if night else 0.2) * (n == top[2]))
+    s.add(words(f"{data['total']:,} CONTRIBUTIONS", 2.5, 0.25, 0.04), move(0, -0.02, 8.3) @ lay, s.ink)
     return s
 
 
 SKILLS = ("PYTHON", "PYTORCH", "LANGGRAPH", "MCP", "TYPESCRIPT", "REACT", "NEXT.JS", "FLASK", "DOCKER", "NODE.JS", "PANDAS", "AWS",
           "NUMPY", "GEMINI", "N8N", "FIREBASE", "SCIKIT-LEARN", "TAILWIND", "GOOGLE CLOUD", "SQLITE", "NLP", "OCR", "LLAMA 3", "GPT-4O")
-BANDS = ((62, 17, 0.8), (40, 25, -1), (14, 33, 1), (-13, 36, -1), (-39, 26, 1), (-62, 17, -0.8))
+BANDS = ((62, 0.17, 1), (40, 0.25, -1), (14, 0.33, 1), (-13, 0.36, -1), (-39, 0.26, 1), (-62, 0.17, -1))  # latitude, size, way round
 
 
 RING = ("MACHINE LEARNING", "AI AGENTS", "FULL STACK", "CLOUD + DEVOPS")
 
 
 def skills(theme):
-    """A planet with no surface, only words, in six bands that slide against each other, inside a yellow ring.
+    """A planet with no surface, only words, in six bands that slide against each other, inside a yellow ring."""
+    s = Film(theme, 1692, 832, seconds=24, still_at=0)
+    t, night = s.t, s.night
+    globe, wide = 2.62, 5.0
+    s.look.update(haze=s.page, bounce=0.35, near=1, shutter=0.5)
+    s.light((-0.4, 0.55, 0.75), 0.75, 0.45, spread=0.12)
+    s.camera([0, 0, 11], [0, 0, 0], 57.7, middle=[0, 0, 0], reach=6.2, centre=(846, 392))
+    lean = lambda x, z: turn("z", z) @ turn("x", x)
 
-    Every letter of a band rides the same orbit, so the orbit is written once as CSS keyframes and each
-    letter just starts at a different point of it.
-    """
-    s = Scene(theme, 1200, 590, frames=8, seconds=30, title="Stack: " + ", ".join(SKILLS), still_at=0)
-    globe, away, steps, drop = 262, 1100, 48, 24
-
-    def lean(x, z):
-        x, z = np.radians(x), np.radians(z)
-        return (np.array([[np.cos(z), -np.sin(z), 0], [np.sin(z), np.cos(z), 0], [0, 0, 1]])
-                @ np.array([[1, 0, 0], [0, np.cos(x), -np.sin(x)], [0, np.sin(x), np.cos(x)]]))
-
-    def screen(rot, p):
-        x, y, z = rot @ p - (0, drop if rot is slope else 0, 0)
-        f = 1.3 * (away - globe) / (away - z)
-        return np.array([600 + x * f, 278 - y * f]) * UNIT
-
-    slope = lean(13, 7)  # of the ring, which also hangs a little lower than the planet
-    at = lambda radius, lat, spin: np.array([np.cos(lat) * np.sin(spin), np.sin(lat), np.cos(lat) * np.cos(spin)]) * radius
-
-    def pose(rot, radius, lat, spin):
-        """The flat matrix that lays a letter on the globe at this spot, and whether it faces us."""
-        p, e = at(radius, lat, spin), 1e-3
-        o = screen(rot, p)
-        right = (screen(rot, at(radius, lat, spin + e / np.cos(lat))) - o) / (e * radius * UNIT)
-        up = (screen(rot, at(radius, lat + e, spin)) - o) / (e * radius * UNIT)
-        eye = np.array([0, 0, away]) - rot @ p
-        return (*right, *-up, *o), float((rot @ (p / radius)) @ eye / np.linalg.norm(eye))
-
-    def orbit_words(key, words, cap, lat, way, period, rot, radius, colour, ghost):
-        """A closed band of whole words; returns the letters in front and the ones showing through from behind."""
+    def band(words_, cap, lat, turns, tilt, radius, colour, copies=1, thick=0.05, behind=None, **kw):
+        """Whole words round a circle of latitude; turns: how often it goes round in one showing of the film."""
         lat = np.radians(lat)
         ring = 2 * np.pi * radius * np.cos(lat)
-        frames = {"f": [], "b": []}
-        for i in range(steps + 1):
-            m, facing = pose(rot, radius, lat, 2 * np.pi * i / steps * way)
-            m = ",".join(f"{v:.3f}".rstrip("0").rstrip(".") for v in m)
-            for side, seen in (("f", facing), ("b", -facing * ghost)):
-                shown = max(0, min(1, seen * 2.2 / (ghost if side == "b" and ghost else 1))) * (ghost if side == "b" else 1)
-                frames[side].append(f"{100 * i / steps:.4g}%{{transform:matrix({m});opacity:{shown:.2f}}}")
-        sides = "fb" if ghost else "f"
-        for side in sides:
-            s.css.append(f"@keyframes {side}{key}{{{''.join(frames[side])}}}.{side}{key}{{animation:{side}{key} {period:.1f}s linear infinite}}")
-        spare, x, piles = (ring - sum(layout(word, cap)[1] for word in words)) / len(words), 0, {"f": [], "b": []}
-        for word in words:
+        spin = tilt @ turn("y", 360 * turns * t)
+        spare, x = (ring / copies - sum(layout(word, cap)[1] for word in words_)) / len(words_), 0
+        for word in words_:
             for ch, (off, w, _) in zip(word.replace(" ", ""), layout(word, cap)[0]):
-                shape = f"g{key}{ord(ch)}"
-                if not any(f'id="{shape}"' in d for d in s.defs):
-                    s.shape(shape, flat_path(ch, -w / 2 * UNIT, cap / 2 * UNIT, cap * UNIT))
-                turn_at = (x + off + w / 2) / ring
-                delay = -(turn_at if way > 0 else 1 - turn_at) * period
-                for side in sides:
-                    piles[side].append(f'<g class="{side}{key}" style="animation-delay:{delay:.2f}s"><use href="#{shape}" color="{colour}" style="fill:{colour};stroke-width:0"/></g>')
+                mesh = letters.setdefault((ch, cap, thick), words(ch, cap, thick, cap / 40) - [0, cap / 2, 0, 0, 0, 0])
+                for copy in range(copies):
+                    m = spin @ turn("y", (x + off + w / 2) / ring * 360 + copy * 360 / copies) @ turn("x", -np.degrees(lat)) @ move(z=radius)
+                    s.add(mesh, m, colour, **kw)
+                    if behind:  # seen through the planet from the back, a word is only a shadow of itself
+                        s.add(mesh, m @ move(z=-thick), behind)
             x += layout(word, cap)[1] + spare
-        return "".join(piles["f"]), "".join(piles["b"])
 
-    pool, front, back, tilt = list(SKILLS), "", "", lean(-14, -15)
-    for b, (lat, cap, way) in enumerate(BANDS):
-        ring, words, used = 2 * np.pi * globe * np.cos(np.radians(lat)), [], 0
-        while used + layout(pool[0], cap)[1] + cap * 1.5 <= ring:
-            used += layout(pool[0], cap)[1] + cap * 1.5
-            words.append(pool[0])
+    letters, pool, tilt = {}, list(SKILLS), lean(-14, -15)
+    for lat, cap, way in BANDS:
+        ring, chosen, used = 2 * np.pi * globe * np.cos(np.radians(lat)), [], 0
+        while used + (need := layout(pool[0], cap)[1] + cap * 1.5) <= ring:
+            used += need
+            chosen.append(pool[0])
             pool = pool[1:] + pool[:1]
-        f, g = orbit_words(b, words, cap, lat, np.sign(way), s.seconds / abs(way) * (1.5 if b % 2 else 1.15), tilt, globe, s.ink, 0.2)
-        front, back = front + f, back + g
+        band(chosen, cap, lat, way, tilt, globe, s.ink, gloss=0.3, emit=0.12 if night else 0, behind=s.tone(0.2))
 
-    # the ring is round, so it never seems to move: only its lettering does
-    wide, tall = 500, 32
-    edge = lambda y, a: screen(slope, np.array([wide * np.sin(a), y, wide * np.cos(a)])) / UNIT
-    strip = lambda a, b: polygon([edge(tall, k) for k in np.linspace(a, b, 60)] + [edge(-tall, k) for k in np.linspace(b, a, 60)])
-    side = np.arccos(wide / away)  # where the ring turns away from us
-    s.raw(f'<path class="n" d="{strip(side, 2 * np.pi - side)}" color="{mix(s.accent, s.page, 0.62)}"/>' + back + front)
-    letters, _ = orbit_words("r", RING * 2, 35, 0, 1, 40, slope, wide, NIGHT, 0)
-    s.raw(f'<path class="n" d="{strip(-side, side)}" color="{s.accent}"/>' + letters)
-    s.raw(f'<path class="n" d="{flat_path("STACK", 20 * UNIT, 44 * UNIT, 24 * UNIT)}" color="{s.ink}" fill-rule="evenodd"/>')
+    # the ring: a hoop of sheet metal with the lettering standing on it
+    slope = move(y=-0.24) @ lean(13, 7)
+    a = np.linspace(0, 2 * np.pi, 241)
+    hoop = np.c_[wide * np.sin(a), 0 * a, wide * np.cos(a)]
+    s.add(sweep(hoop, np.c_[np.sin(a), 0 * a, np.cos(a)], [(-0.05, -0.33), (0, -0.33), (0, 0.33), (-0.05, 0.33)]), slope, s.accent, gloss=0.25, emit=0.1)
+    s.add(words("STACK", 0.24, 0.02, anchor=0), move(-5.86, 2.3, 0), s.ink, emit=0.2)
+    band(RING, 0.36, 0, 0.5, slope, wide, NIGHT, copies=2)
     return s

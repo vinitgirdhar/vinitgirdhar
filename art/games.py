@@ -1,74 +1,72 @@
 """Three games, three posters. In each one something refuses to stay inside its frame."""
 import numpy as np
-from shapely.geometry import box as rect
 
-from engine import *
+from engine import NIGHT, drift, keys, mix, move, smooth, turn
+from film import Film, rounded, slab, words
 
-W, H = 400, 296
-SLOT = {"left": 0, "middle": 8, "right": 16}  # so that three cards in a row share the page's outer edges
-frame = lambda slot: (SLOT[slot], 36, 384, 250)
+SLOT = {"left": -0.16, "middle": 0, "right": 0.16}  # so that three cards in a row share the page's outer edges
+
+
+def poster(theme, slot, colour, seconds, still_at):
+    """A coloured panel facing the camera, 7.68 by 5 wide, whose face is the plane z=0."""
+    s = Film(theme, 800, 592, seconds, still_at)
+    s.look.update(haze=s.page, near=1, bounce=0.3)
+    s.light((-0.4, 0.7, 0.9), 0.62, 0.55, spread=0.16)
+    s.camera([0, 0, 14], [0, 0, 0], 2 * np.degrees(np.arctan(4 / 14)), middle=[0, 0, 0.5], reach=6)
+    s.add(slab(rounded(7.68, 5, 0.12), 0.2, 0.02), move(SLOT[slot], -0.02, 0), colour)
+    return s
 
 
 def mafia(theme):
     """Cards are dealt out of the dark, straight over the edge of the frame. Everyone looks the same from behind."""
-    s = Scene(theme, W, H, frames=128, seconds=9, title="MAFIA", still_at=18)
+    s = poster(theme, "left", mix(*{"dark": ("#0d1117", "#ffffff"), "light": ("#ffffff", "#0d1117")}[theme], 0.1), 9, 0.26)
     t, deals = s.t, 4
-    s.poster("dim", frame("left"))
-    s.shut()
-    s.camera([0, 0, 6.2], [0, 0, 0], fov=46, centre=(192, 161))
-    card = rect(-0.84, -1.22, 0.84, 1.22).buffer(0.14, quad_segs=2)
-
-    def deal(i, show):
-        q = ((t - i / deals) % 1) * deals / 2
-        side = (-1) ** i
-        x = keys(q, (0, 3.2 * side), (0.42, 0), (0.6, 0), (1, -2.4 * side), (2, -2.4 * side))
-        y = keys(q, (0, 1.2), (0.42, -0.05), (0.6, 0.05), (1, 4.2), (2, 4.2))
-        z = keys(q, (0, -24), (0.42, 0), (0.6, 0.3), (1, 2.2), (2, 2.2))
-        flip = 360 * smooth(q / 0.42) * side + (180 * smooth((q - 0.40) / 0.14) if i == 0 else 0) + 14 * np.sin(8 * q)
-        m = move(x, y, z) @ turn("z", 30 * side * (1 - smooth(q / 0.4)) + 40 * smooth((q - 0.6) / 0.4) * side) @ turn("y", flip)
-        show = show & (q < 1)
-        s.prism([card], 0.08, m, s.tone(0.96), s.tone(0.6), back=s.accent if i == 0 else s.tone(0.96), show=show, lit=False)
-        s.decal("?", 1.15, m @ move(z=0.006), s.page, show=show)
-        s.decal("M" if i == 0 else "?", 1.15, m @ move(z=-0.086) @ turn("y", 180), NIGHT if i == 0 else s.page, show=show)
-
-    always = np.ones(s.n, bool)
-    for i in range(deals - 1, -1, -1):  # a later card is further away
-        deal(i, always if i < deals - 1 else t >= 0.5)
-    deal(deals - 1, t < 0.5)
+    card, mark = slab(rounded(2.75, 3.95, 0.3), 0.07, 0.02), lambda ch: words(ch, 1.8, 0.03, 0.01) - [0, 0.9, 0, 0, 0, 0]
+    ask, boss = mark("?"), mark("M")
+    for i in range(deals):
+        q = ((t - i / deals) % 1) * deals / 2  # a new card comes before the last one has left
+        way = (-1) ** i
+        x = keys(q, (0, 12 * way), (0.36, 0), (0.62, 0), (1, -12 * way), (2, -12 * way))  # far enough out to take the shadow along
+        y = keys(q, (0, -2.5), (0.36, -0.05), (0.62, 0.05), (1, 7), (2, 7))
+        z = 0.25 + 2.2 * np.sin(np.pi * np.clip(q / 0.36, 0, 1)) + keys(q, (0, 0), (0.62, 0), (1, 4), (2, 4))
+        flip = 360 * smooth(q / 0.4) * way + (180 * smooth((q - 0.36) / 0.16) if i == 0 else 0)
+        lift = 1.4 * np.sin(np.pi * np.clip((q - 0.36) / 0.16, 0, 1)) if i == 0 else 0
+        m = move(x, y, z + lift) @ turn("z", 24 * way * (1 - smooth(q / 0.36)) + 50 * smooth((q - 0.62) / 0.38) * way) @ turn("y", flip)
+        show = q < 1
+        face = s.accent if i == 0 else "#ffffff"
+        s.add(card, m, "#ffffff", show=show, gloss=0.15)
+        s.add(ask, m @ move(z=0.02), NIGHT, show=show)
+        if i == 0:
+            s.add(slab(rounded(2.71, 3.91, 0.28), 0.02, 0.01), m @ move(z=-0.065) @ turn("y", 180) @ move(z=0.02), face, show=show, gloss=0.15, emit=0.1)
+        s.add(boss if i == 0 else ask, m @ move(z=-0.07) @ turn("y", 180) @ move(z=0.035), NIGHT, show=show)
     return s
 
 
 def imposter(theme):
     """Sixteen players turn together. Fifteen of them."""
-    s = Scene(theme, W, H, frames=84, seconds=7, title="Imposter", still_at=0)
-    t = s.t
-    s.poster("ink", frame("middle"))
-    s.shut()
-    s.camera(np.c_[0.9 * np.sin(2 * np.pi * t), 0.3 * np.cos(2 * np.pi * t), np.full(s.n, 7.6)], [0, 0, 0], fov=44, centre=(200, 161))
-    players = [(r, c) for r in range(4) for c in range(4) if (r, c) != (1, 2)] + [(1, 2)]
-    for r, c in players:
-        odd = (r, c) == (1, 2)
-        wave = (r + c) * 0.02
-        go = smooth((t - 0.10 - wave) / 0.3) + smooth((t - 0.56 - wave) / 0.3)
-        jump = np.exp(-(((t - 0.34) / 0.09) ** 2)) + np.exp(-(((t - 0.80) / 0.09) ** 2)) if odd else 0
-        m = move((c - 1.5) * 0.92 + 0.5 * jump, (1.5 - r) * 0.92 + 0.8 * jump, 2.4 * jump) @ (turn("x", -360 * go) if odd else turn("y", 180 * go))
-        face = s.accent if odd else s.tone(0.95)
-        s.prism([rect(-0.35, -0.35, 0.35, 0.35)], 0.16, m @ move(z=0.08), face, mix(face, s.page, 0.4), back=face, lit=False)
+    s = poster(theme, "middle", "#ffffff" if theme == "dark" else NIGHT, 7, 0)
+    t, plain = s.t, mix(NIGHT, "#ffffff", 0.04 if theme == "dark" else 0.95)
+    s.camera(np.c_[0.7 * np.sin(2 * np.pi * t), 0.4 * np.cos(2 * np.pi * t), np.full(s.n, 13.9)], [0, 0, 0], 2 * np.degrees(np.arctan(4 / 14)), middle=[0, 0, 0.5], reach=6)
+    piece = slab(rounded(0.84, 0.84, 0.1), 0.24, 0.035) + [0, 0, 0.12, 0, 0, 0]
+    for r in range(4):
+        for c in range(4):
+            odd, wave = (r, c) == (1, 2), (r + c) * 0.022
+            go = smooth((t - 0.08 - wave) / 0.28) + smooth((t - 0.56 - wave) / 0.28)
+            jump = drift(t, (0.02, 0), (0.27, 1), (0.52, 0), (0.75, 1), soft=0.05) if odd else 0
+            rise = 0.62 + 0.25 * np.abs(np.sin(np.pi * go)) + (2.6 * jump if odd else 0)
+            spin = turn("x", -360 * go) @ turn("z", 90 * go) if odd else turn("y", 180 * go)
+            s.add(piece, move((c - 1.5) * 1.12 + 0.75 * jump, (1.5 - r) * 1.12 + 1.2 * jump, rise) @ spin, s.accent if odd else plain, gloss=0.35, emit=0.1 * odd)
     return s
 
 
 def brain_glitch(theme):
     """Squares that refuse to agree on which way they turn."""
-    s = Scene(theme, W, H, frames=72, seconds=9, title="Brain Glitch", still_at=12)
-    t, layers = s.t, 24
-    x, y, half = 208, 161, 112
-    s.shape("q", polygon([(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half)]))
-    vanish = orbit(t, (x, y), (54, 40))
-    twist = [90 * smooth((t - 0.1 - k * 0.012) / 0.45) + 26 * np.sin(2 * np.pi * (t - k / layers)) * (k / layers) for k in range(layers)]
-    depths = [(k / layers) ** 1.2 * 6 for k in range(layers)]
-    squares = lambda count, tones: s.echo("q", depths[:count], vanish, tones, twist, about=(x, y), width=2.4, fill="none")
-    squares(6, [s.accent] * 6)  # yellow on the page, then the yellow poster over it, then ink: the lines swap colour at the frame
-    s.poster("accent", frame("right"))
-    s.shut()
-    squares(layers, [s.tone(1 - 0.35 * k / layers) for k in range(layers)])
+    s = poster(theme, "right", "#f7c325", 9, 0.16)
+    t, layers = s.t, 11
+    for k in range(layers):
+        half = 1.95 - 0.165 * k
+        ring = rounded(2 * half, 2 * half, 0.06).difference(rounded(2 * half - 0.19, 2 * half - 0.19, 0.03))
+        angle = 90 * smooth((t - 0.02 - k * 0.018) / 0.32) + 90 * smooth((t - 0.48 - (layers - k) * 0.018) / 0.32) + 15 * np.sin(2 * np.pi * (t - k / layers)) * k / layers
+        high = 0.3 + 0.13 * k + 0.5 * np.sin(2 * np.pi * (t - 0.05 * k)) * (k / layers) + 0.35
+        s.add(slab(ring, 0.12, 0.02), move(SLOT["right"] + 0.05 * k * np.sin(2 * np.pi * t), 0.05 * k * np.cos(2 * np.pi * t), high) @ turn("z", angle), NIGHT if k % 2 == 0 else "#ffffff", gloss=0.3)
     return s
