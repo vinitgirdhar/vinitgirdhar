@@ -6,22 +6,19 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import buttons
-import intro
-import projects
+import games
+import me
+import mumbai
 from engine import THEMES
 
 OUT = Path(__file__).parent.parent / "assets"
-SCENES = {f.__name__: f for f in (
-    intro.year, intro.results, intro.skills, projects.gatisaarth, projects.hevy, projects.token_optimizer, projects.airdrop,
-    projects.nagarflow, projects.grid, projects.crackmap, projects.nirogya, projects.mafia, projects.imposter, projects.brain_glitch)}
-SCENES |= {f"title-{key}": intro.title(text) for key, text in {
-    "android": "ANDROID APPS", "personal": "PERSONAL PROJECTS", "open-source": "OPEN SOURCE + DEV TOOLS",
-    "games": "GAMES"}.items()}
+SCENES = {f.__name__: f for f in (mumbai.arrival, mumbai.board, mumbai.route, me.skills, me.year, games.mafia, games.imposter, games.brain_glitch)}
+ONE_THEME = {"board"}  # a departures board is black, whatever the page is
 
 
 def draw(name):
     start, report = time.time(), f"{name:20}"
-    for theme in THEMES:
+    for theme in ["dark"] if name in ONE_THEME else THEMES:
         scene = SCENES[name](theme)
         data = scene.svg().encode()
         (OUT / f"{name}-{theme}.svg").write_bytes(data)

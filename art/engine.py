@@ -9,15 +9,13 @@ import re
 
 import numpy as np
 
-from block import LIGHT, flat_path, layout
+from block import layout
 
 # Two themes, one drawing: every tone is a step from the page towards the ink. The accent is the yellow
 # of Mumbai's black-and-yellow taxis, and each scene gets to use it once.
 THEMES = {"dark": ("#0d1117", "#ffffff", "#f7c325"), "light": ("#ffffff", "#0d1117", "#f2b100")}
 UNIT = 2  # drawing units per layout pixel, so that whole numbers are precise enough
 NEAR = 0.15
-CARD = (220, 760)  # a project card is drawn 1200 wide and kept to this part of it: x, width
-PANEL = (260, 60, 680, 340)  # the window of a project card: x, y, width, height
 NIGHT = "#0d1117"
 
 
@@ -38,11 +36,6 @@ def cycle(frames):
 def smooth(x):
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
-
-
-def back_out(x, s=1.9):
-    x = np.clip(x, 0, 1) - 1
-    return 1 + (s + 1) * x ** 3 + s * x ** 2
 
 
 def eye4(n):
@@ -72,18 +65,10 @@ def turn(axis, degrees):
     return m
 
 
-def chain(*ms):
-    out = ms[0]
-    for m in ms[1:]:
-        out = out @ m
-    return out
-
-
 class Scene:
-    def __init__(self, theme, width, height, frames=48, seconds=10, title="", still_at=0, crop=None):
+    def __init__(self, theme, width, height, frames=48, seconds=10, title="", still_at=0):
         self.page, self.ink, self.accent = self.theme = THEMES[theme]
         self.w, self.h = width, height
-        self.left, self.wide = crop or (0, width)  # the part of the width that is kept in the picture
         self.t, self.n, self.seconds, self.title = cycle(frames), frames + 1, seconds, title
         self.body, self.css, self.defs = [], [], []
         self.light = np.array([0.3, 0.55, 0.95]) / np.linalg.norm([0.3, 0.55, 0.95])
@@ -144,7 +129,7 @@ class Scene:
         loops = [np.clip(np.rint(loop * UNIT), -30000, 30000).astype(int) for loop in loops]
         pts = np.concatenate(loops, 1)
         low, high = pts.min(1), pts.max(1)
-        inside = (high >= [self.left * UNIT, 0]).all(1) & (low <= [(self.left + self.wide) * UNIT, self.h * UNIT]).all(1)
+        inside = (high >= 0).all(1) & (low <= [self.w * UNIT, self.h * UNIT]).all(1)
         inside |= np.roll(inside, -1)
         if not inside.all():
             show = inside if show is None else inside & show
@@ -218,7 +203,7 @@ class Scene:
 
         css = ("path{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}.l{fill:none}.n{stroke:none}"
                ".s{display:none}@media(prefers-reduced-motion:reduce){.m{display:none}.s{display:inline}*{animation-play-state:paused!important}}")
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{self.left * UNIT} 0 {self.wide * UNIT} {self.h * UNIT}" role="img">'
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w * UNIT} {self.h * UNIT}" role="img">'
                 f"<title>{self.title}</title><style>{css}{''.join(self.css)}</style><defs>{''.join(self.defs)}</defs>"
                 f'<g class="m">{draw(False)}</g><g class="s">{draw(True)}</g></svg>')
 
@@ -261,41 +246,29 @@ class Scene:
     def shape(self, name, d):
         self.defs.append(f'<path id="{name}" d="{d}" fill-rule="evenodd" style="fill:inherit;stroke-width:inherit"/>')
 
-    def poster(self, kind, open_top=False, kick=None):
+    def poster(self, kind, box):
         """A flat coloured window. What follows is cut to it until shut(); after that, things may hang out of the frame.
 
-        kind: dim, ink or accent. It also becomes the palette. kick: (n, 2) offsets that shake the window.
+        kind: dim, ink or accent. It also becomes the palette. box: x, y, width, height.
         """
         page, ink, accent = self.theme
         self.page, self.ink = {"dim": (mix(page, ink, 0.08), ink), "ink": (ink, page), "accent": (accent, NIGHT)}[kind]
-        x, y, w, h = PANEL
-        frame = lambda top: polygon([(x, top), (x + w, top), (x + w, y + h), (x, y + h)])
-        shake = self.transform("translate", kick * UNIT, 0.5) if kick is not None else ("", "")
-        self.defs.append(f'<clipPath id="cut"><path d="{frame(0 if open_top else y)}"/></clipPath>')
-        self.raw(f'<g{shake[0]}>{shake[1]}<path class="n" d="{frame(y)}" color="{self.page}"/></g><g clip-path="url(#cut)">')
+        x, y, w, h = box
+        frame = polygon([(x, y), (x + w, y), (x + w, y + h), (x, y + h)])
+        self.defs.append(f'<clipPath id="cut"><path d="{frame}"/></clipPath>')
+        self.raw(f'<path class="n" d="{frame}" color="{self.page}"/><g clip-path="url(#cut)">')
 
     def shut(self):
         self.raw("</g>")
 
-    def name(self, text, line="", cap=40, y=None, middle=False):
-        """The project's name and one line about it: always the same place, always flat, always readable."""
-        self.page, self.ink, _ = self.theme
-        x, y = self.left + self.wide / 2 if middle else PANEL[0], y or self.h - 78
-        anchor = "middle" if middle else "start"
-        self.raw(f'<path class="n" d="{flat_path(text, x * UNIT, y * UNIT, cap * UNIT, anchor)}" color="{self.ink}" fill-rule="evenodd"/>')
-        if line:
-            small = min(20, PANEL[2] / layout(line, 1, 1.7, stroke=LIGHT)[1])
-            d = flat_path(line, (x + 1) * UNIT, (y + 46) * UNIT, small * UNIT, anchor, gap=1.7, stroke=LIGHT)
-            self.raw(f'<path class="n" d="{d}" color="{self.tone(0.72)}" fill-rule="evenodd"/>')
-
     def melt(self, floor, sides=50, top=40, soft=60):
         """Let the picture dissolve into the page at its edges; nothing shows below floor."""
-        l, r, h = self.left, self.left + self.wide, self.h
+        l, r, h = 0, self.w, self.h
         # cut first: a sliver under the page-coloured edge would still glint on the last row of pixels
         self.defs.append(f'<clipPath id="cut"><path d="M{l * UNIT + 2} 2H{r * UNIT - 2}V{min(floor, h) * UNIT - 2}H{l * UNIT + 2}z"/></clipPath>')
         self.body.insert(0, ('<g clip-path="url(#cut)">', "", None))
         self.raw("</g>")
-        for key, box, line in (("b", (l, floor - soft, self.wide, h - floor + soft + 9), (0, floor - soft, 0, floor)), ("t", (l, 0, self.wide, top), (0, top, 0, 0)),
+        for key, box, line in (("b", (l, floor - soft, r, h - floor + soft + 9), (0, floor - soft, 0, floor)), ("t", (l, 0, r, top), (0, top, 0, 0)),
                                ("l", (l, 0, sides, h), (l + sides, 0, l, 0)), ("r", (r - sides, 0, sides, h), (r - sides, 0, r, 0))):
             x1, y1, x2, y2 = (v * UNIT for v in line)
             x, y, bw, bh = (v * UNIT for v in box)
@@ -444,3 +417,17 @@ def keys(t, *pairs, ease=True):
     x = smooth(x) if ease else x
     x = x.reshape(x.shape + (1,) * (vs.ndim - 1))
     return vs[i] * (1 - x) + vs[i + 1] * x
+
+
+def glide(t, *pairs):
+    """Pass through (time, value) marks without ever stopping or overshooting; times run from 0 to 1."""
+    x, y = (np.array(v, float) for v in zip(*pairs))
+    h, d = np.diff(x), np.diff(y) / np.diff(x)
+    lap = np.r_[d[-1], d, d[0]]  # the loop closes, so the first mark continues the last one
+    wide = np.r_[h[-1], h, h[0]]
+    a, b, wa, wb = lap[:-1], lap[1:], wide[:-1], wide[1:]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m = np.where(a * b > 0, 3 * (wa + wb) / ((2 * wb + wa) / a + (wb + 2 * wa) / b), 0)
+    i = np.clip(np.searchsorted(x, t, side="right") - 1, 0, len(h) - 1)
+    f = (t - x[i]) / h[i]
+    return ((1 + 2 * f) * (1 - f) ** 2 * y[i] + f * (1 - f) ** 2 * h[i] * m[i] + f * f * (3 - 2 * f) * y[i + 1] + f * f * (f - 1) * h[i] * m[i + 1])
